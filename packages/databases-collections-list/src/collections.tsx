@@ -117,9 +117,10 @@ function collectionPropertyToBadge(
         hint: (
           <>
             {Object.entries(options ?? {}).map(([key, val]) => {
+              const value = typeof val === 'string' ? val : JSON.stringify(val);
               return val ? (
                 <div key={key}>
-                  <strong>{key}:</strong>&nbsp;{String(val)}
+                  <strong>{key}:</strong>&nbsp;{value}
                 </div>
               ) : null;
             })}

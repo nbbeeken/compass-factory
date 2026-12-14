@@ -553,6 +553,31 @@ describe('Collections', () => {
     );
   });
 
+  it('renders non-string collation options as JSON in the badge tooltip', async function () {
+    renderCollectionsList({
+      collections: [
+        createCollection({
+          name: 'collated',
+          properties: [
+            {
+              id: 'collation',
+              options: { locale: 'en', strength: 2, extra: { a: 1 } },
+            },
+          ],
+        }),
+      ],
+    });
+
+    userEvent.hover(screen.getByTestId('collection-badge-collation'));
+    await waitFor(function () {
+      expect(screen.getByRole('tooltip')).to.exist;
+    });
+
+    expect(screen.getByRole('tooltip').textContent).to.equal(
+      'locale:\u00a0enstrength:\u00a02extra:\u00a0{"a":1}'
+    );
+  });
+
   it('renders a tooltip for timeseries badge with bucket stats', async function () {
     renderCollectionsList({
       collections: colls,
