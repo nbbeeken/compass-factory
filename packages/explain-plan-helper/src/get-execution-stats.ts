@@ -4,7 +4,8 @@ import {
   getStageCursorKey,
 } from 'mongodb-explain-compat';
 
-import type { Stage, IndexInformation } from './index';
+import { getPipelineStages } from './utils';
+import type { Stage, IndexInformation, ExplainDocument } from './index';
 
 export type ExecutionStats = Partial<{
   executionSuccess: boolean;
@@ -18,50 +19,55 @@ export type ExecutionStats = Partial<{
 }>;
 
 export const getExecutionStats = (
-  explain: Stage
+  explain: ExplainDocument
 ): ExecutionStats | undefined => {
   const executionStats = isAggregationExplain(explain)
     ? _getAggregationStats(explain)
     : _getFindStats(explain);
   return executionStats;
 };
-const _getAggregationStats = (explain: Stage): ExecutionStats => {
+const _getAggregationStats = (explain: ExplainDocument): ExecutionStats => {
   return isShardedAggregationExplain(explain)
     ? _getShardedAggregationStats(explain)
     : _getUnshardedAggregationStats(explain);
 };
-const _getUnshardedAggregationStats = (explain: Stage): ExecutionStats => {
-  const firstStage = explain.stages[0];
+const _getUnshardedAggregationStats = (
+  explain: ExplainDocument
+): ExecutionStats => {
+  const stages = getPipelineStages(explain);
+  const firstStage = stages[0];
   const cursorKey = getStageCursorKey(firstStage);
   if (!cursorKey) {
     throw new Error('Can not find a cursor stage.');
   }
 
-  const lastStage = explain.stages[explain.stages.length - 1];
+  const lastStage = stages[stages.length - 1];
 
-  const stats = _getFindStats(firstStage[cursorKey]) ?? {};
+  const stats = _getFindStats(firstStage[cursorKey] as ExplainDocument) ?? {};
   stats.nReturned = lastStage.nReturned;
-  stats.stageIndexes = getIndexesFromStages(explain.stages);
-  stats.executionTimeMillis = getAggregationExecutionTime(
-    stats,
-    explain.stages
-  );
+  stats.stageIndexes = getIndexesFromStages(stages);
+  stats.executionTimeMillis = getAggregationExecutionTime(stats, stages);
   return stats;
 };
-const _getShardedAggregationStats = (explain: Stage): ExecutionStats => {
+const _getShardedAggregationStats = (
+  explain: ExplainDocument
+): ExecutionStats => {
   const shardStats = [];
   let stageIndexes: IndexInformation[] = [];
-  for (const shardName in explain.shards) {
-    const stats = explain.shards[shardName].stages
-      ? _getUnshardedAggregationStats(explain.shards[shardName])
-      : _getFindStats(explain.shards[shardName]);
+  // Unlike in execution stages, sharded aggregation explain output keys
+  // shards by shard name.
+  const shards = explain.shards as Record<string, ExplainDocument>;
+  for (const [shardName, shard] of Object.entries(shards)) {
+    const stats = shard.stages
+      ? _getUnshardedAggregationStats(shard)
+      : _getFindStats(shard);
 
     shardStats.push({
       shardName,
       ...stats,
     });
     stageIndexes = stageIndexes.concat(
-      getIndexesFromStages(explain.shards[shardName].stages ?? [], shardName)
+      getIndexesFromStages(shard.stages ?? [], shardName)
     );
   }
 
@@ -89,7 +95,9 @@ const _getShardedAggregationStats = (explain: Stage): ExecutionStats => {
 
   return response;
 };
-const _getFindStats = (explain: Stage): ExecutionStats => {
+const _getFindStats = (
+  explain: ExplainDocument
+): ExecutionStats | undefined => {
   return explain.executionStats;
 };
 
@@ -104,17 +112,17 @@ function sumArrayProp<T>(arr: T[], prop: keyof T): number {
  * @returns Indexes used in the stages
  */
 function getIndexesFromStages(
-  stages: Stage[],
+  stages: ExplainDocument[],
   shard?: string
 ): IndexInformation[] {
   return stages
-    .reduce((acc: string[], x: Stage) => acc.concat(x?.indexesUsed ?? []), [])
+    .flatMap((x) => x?.indexesUsed ?? [])
     .map((index: string) => ({ index, shard: shard ?? null, fields: {} }));
 }
 
 function getAggregationExecutionTime(
   stats: ExecutionStats,
-  stages: Stage[]
+  stages: ExplainDocument[]
 ): number {
   return (
     // Aggregation execution time is either accessible as part of stats, or as

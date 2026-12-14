@@ -46,7 +46,7 @@ describe('utils', function () {
           stage: useCase.stage,
           keyPattern: useCase.keyPattern,
         };
-        expect(await getStageIndexFields(stage as any)).to.deep.equal(
+        expect(await getStageIndexFields(stage)).to.deep.equal(
           useCase.expected
         );
       });
