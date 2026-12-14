@@ -30,6 +30,7 @@ export async function typeInAssistantChat(
   await browser.execute(
     (element, value) => {
       element.focus();
+      // eslint-disable-next-line no-restricted-globals -- runs in the browser via browser.execute
       document.execCommand('insertText', false, value);
     },
     editor,

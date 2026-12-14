@@ -318,7 +318,7 @@ async function getCheckedRadioValue(
       const val = await element.getValue();
       if (typeof val !== 'string') {
         throw new TypeError(
-          `Expected element value to be a string, got ${val}`
+          `Expected element value to be a string, got ${String(val)}`
         );
       }
       return val;
@@ -372,7 +372,9 @@ async function getValue(
 
   const value = await element.getValue();
   if (typeof value !== 'string') {
-    throw new TypeError(`Expected element value to be a string, got ${value}`);
+    throw new TypeError(
+      `Expected element value to be a string, got ${String(value)}`
+    );
   }
   return value || null;
 }

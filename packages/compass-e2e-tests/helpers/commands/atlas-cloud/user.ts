@@ -14,7 +14,7 @@ import { FIXTURES_PATH } from '../../test-runner-paths.ts';
 import { createExternalBrowser, screenshotPathName } from '../../compass.ts';
 import { isAtlasCloudPage, doCloudFetch, doAccountFetch } from './utils.ts';
 
-const { template } = lodash;
+const template = lodash.template.bind(lodash);
 
 export async function fillAtlasLoginForm(
   browser: CompassBrowser,
