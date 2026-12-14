@@ -233,7 +233,9 @@ class InMemoryPreferencesAccess
   extends ReadOnlyPreferenceAccess
   implements PreferencesAccess
 {
-  private listeners: Record<string, ((val: any) => void)[]> = {};
+  private listeners: Partial<
+    Record<keyof AllPreferences, ((value: unknown) => void)[]>
+  > = {};
   constructor(initialPreferences?: Partial<AllPreferences>) {
     super(initialPreferences);
   }
@@ -242,28 +244,30 @@ class InMemoryPreferencesAccess
       ...this.getPreferences(),
     };
     await this['_preferences'].savePreferences(attributes);
-    for (const [key, value] of Object.entries(attributes)) {
-      if (
-        (initialPreferences as any)[key] !== value &&
-        this.listeners[key] &&
-        this.listeners[key].length > 0
-      ) {
-        for (const listener of this.listeners[key]) {
+    for (const [key, value] of Object.entries(attributes) as [
+      keyof AllPreferences,
+      unknown,
+    ][]) {
+      const listeners = this.listeners[key];
+      if (initialPreferences[key] !== value && listeners) {
+        for (const listener of listeners) {
           listener(value);
         }
       }
     }
     return this.getPreferences();
   }
-  onPreferenceValueChanged(
-    key: keyof AllPreferences,
-    cb: (value: any) => void
+  onPreferenceValueChanged<K extends keyof AllPreferences>(
+    preferenceName: K,
+    cb: (value: AllPreferences[K]) => void
   ): () => void {
-    this.listeners[key] ??= [];
-    this.listeners[key].push(cb);
+    const key: keyof AllPreferences = preferenceName;
+    // Listeners are only ever called with the value of their own key
+    const listener = cb as (value: unknown) => void;
+    (this.listeners[key] ??= []).push(listener);
     return () => {
-      this.listeners[key] = this.listeners[key].filter((fn) => {
-        return fn !== cb;
+      this.listeners[key] = this.listeners[key]?.filter((fn) => {
+        return fn !== listener;
       });
     };
   }
@@ -442,10 +446,7 @@ function createWrapper(
                                   onExtraConnectionDataRequest={
                                     options.onExtraConnectionDataRequest ??
                                     (() => {
-                                      return Promise.resolve([{}, null] as [
-                                        any,
-                                        null,
-                                      ]);
+                                      return Promise.resolve([{}, null]);
                                     })
                                   }
                                   onAutoconnectInfoRequest={
@@ -585,7 +586,7 @@ function renderHookWithConnections<HookProps, HookResult>(
     true,
     wrapper
   );
-  const result = renderHook(cb, { wrapper: Wrapper as any, initialProps });
+  const result = renderHook(cb, { wrapper: Wrapper, initialProps });
   return { ...wrapperState, ...result };
 }
 
@@ -614,9 +615,14 @@ async function waitForConnect(
 
 function createConnectionInfoWrapper(
   connectionId: string,
-  ReactTestingLibraryWrapper: React.ComponentType
+  ReactTestingLibraryWrapper: ComponentWithChildren
 ) {
-  return function ConnectionInfoWrapper({ children, ...props }: any) {
+  return function ConnectionInfoWrapper({
+    children,
+    ...props
+  }: {
+    children?: React.ReactNode;
+  }) {
     return (
       <ConnectionInfoProvider connectionInfoId={connectionId}>
         <ReactTestingLibraryWrapper {...props}>
@@ -638,7 +644,7 @@ async function renderWithActiveConnection(
 ) {
   const ConnectionInfoWrapper = createConnectionInfoWrapper(
     connectionInfo.id,
-    Wrapper as React.ComponentType
+    Wrapper
   );
   const renderResult = renderWithConnections(ui, {
     ...options,
@@ -663,7 +669,7 @@ async function renderHookWithActiveConnection<HookProps, HookResult>(
 ) {
   const ConnectionInfoWrapper = createConnectionInfoWrapper(
     connectionInfo.id,
-    Wrapper as React.ComponentType
+    Wrapper
   );
   const renderHookResult = renderHookWithConnections(cb, {
     ...options,
@@ -686,13 +692,18 @@ function createPluginWrapper<
   initialPluginProps?: Props,
   ReactTestingLibraryWrapper: ComponentWithChildren = EmptyWrapper
 ) {
-  const ref: { current: PluginContext } = { current: {} as any };
-  function ComponentWithProvider({ children, ...props }: any) {
+  const ref: { current: PluginContext } = { current: {} as PluginContext };
+  function ComponentWithProvider({
+    children,
+    ...props
+  }: {
+    children?: React.ReactNode;
+  }) {
     // We're breaking the rules of hooks on purpose here to expose the ref
     // outside of the render
     // eslint-disable-next-line react-hooks/immutability
     const plugin = (ref.current = Plugin.useActivate(
-      initialPluginProps ?? ({} as any)
+      initialPluginProps ?? ({} as Props)
     ));
     return (
       <Provider store={plugin.store} context={plugin.context}>
@@ -706,7 +717,10 @@ function createPluginWrapper<
 }
 
 export type RenderPluginWithConnectionsResult<
-  T extends CompassPluginComponent<any, any, any>,
+  T extends Pick<
+    CompassPluginComponent<never, never, CompassPlugin>,
+    'useActivate'
+  >,
 > = RenderWithConnectionsResult & {
   plugin: ReturnType<T['useActivate']>;
 };
@@ -833,7 +847,7 @@ function createPluginTestHelpers<
           initialProps: {
             ...defaultInitialPluginProps,
             ...initialProps,
-          } as any,
+          } as Props,
         }
       );
       return {
@@ -862,7 +876,7 @@ function createPluginTestHelpers<
           initialProps: {
             ...defaultInitialPluginProps,
             ...initialProps,
-          } as any,
+          } as Props,
         }
       );
       return {
