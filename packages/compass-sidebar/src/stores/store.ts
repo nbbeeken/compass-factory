@@ -10,6 +10,8 @@ import {
   MongoDBInstancesManagerEvents,
 } from '@mongodb-js/compass-app-stores/provider';
 import type { ConnectionsService } from '@mongodb-js/compass-connections/provider';
+import type { ConnectionInfo } from '@mongodb-js/connection-info';
+import type { MongoDBInstance } from '@mongodb-js/mongodb-instance-model';
 import { closeInstance, setupInstance } from '../modules/instance';
 import reducer from '../modules';
 
@@ -48,14 +50,15 @@ export function createSidebarStore(
   on(
     instancesManager,
     MongoDBInstancesManagerEvents.InstanceCreated,
-    (connectionId, instance) =>
+    (connectionId: ConnectionInfo['id'], instance: MongoDBInstance) =>
       store.dispatch(setupInstance(connectionId, instance))
   );
 
   on(
     instancesManager,
     MongoDBInstancesManagerEvents.InstanceRemoved,
-    (connectionId) => store.dispatch(closeInstance(connectionId))
+    (connectionId: ConnectionInfo['id']) =>
+      store.dispatch(closeInstance(connectionId))
   );
 
   return {

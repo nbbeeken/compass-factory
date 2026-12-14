@@ -57,9 +57,9 @@ export default function NavigationItemsFilter({
   ariaLabel?: string;
   title?: string;
   filter: ConnectionsFilter;
-  onFilterChange(
+  onFilterChange: (
     updater: (filter: ConnectionsFilter) => ConnectionsFilter
-  ): void;
+  ) => void;
   folders?: Folder[];
   disabled?: boolean;
 }): React.ReactElement {

@@ -79,9 +79,9 @@ type ConnectionsFilterPopoverProps = PropsWithChildren<{
   open: boolean;
   setOpen: (open: boolean) => void;
   filter: ConnectionsFilter;
-  onFilterChange(
+  onFilterChange: (
     updater: (filter: ConnectionsFilter) => ConnectionsFilter
-  ): void;
+  ) => void;
   folders?: Folder[];
   disabled?: boolean;
 }>;

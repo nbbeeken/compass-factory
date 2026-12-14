@@ -41,7 +41,7 @@ export function SidebarHeader({
   onAction,
   isCompassWeb,
 }: {
-  onAction(actionName: Action): void;
+  onAction: (actionName: Action) => void;
   isCompassWeb?: boolean;
 }): React.ReactElement {
   const enableCompassWebSettings = usePreference('enableCompassWebSettings');

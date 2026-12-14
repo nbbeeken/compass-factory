@@ -52,8 +52,11 @@ const MappedCsfleModal = connect(mapStateForCsfleModal)(CSFLEConnectionModal);
 
 type MultipleConnectionSidebarProps = {
   activeWorkspace: WorkspaceTab | null;
-  onConnectionCsfleModeChanged(connectionId: string, isEnabled: boolean): void;
-  onSidebarAction(action: string, ...rest: any[]): void;
+  onConnectionCsfleModeChanged: (
+    connectionId: string,
+    isEnabled: boolean
+  ) => void;
+  onSidebarAction: (action: string, ...rest: unknown[]) => void;
   onOpenConnectViaModal?: (
     atlasMetadata: ConnectionInfo['atlasMetadata']
   ) => void;
@@ -262,7 +265,7 @@ export function MultipleConnectionSidebar({
 
 const onSidebarAction = (
   action: string,
-  ...rest: any[]
+  ...rest: unknown[]
 ): SidebarThunkAction<void> => {
   return (_dispatch, _getState, { globalAppRegistry }) => {
     globalAppRegistry.emit(action, ...rest);

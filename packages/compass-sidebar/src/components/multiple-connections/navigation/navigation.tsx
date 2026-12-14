@@ -63,7 +63,7 @@ export function NavigationItem({
   label,
   isActive,
 }: {
-  onClick(): void;
+  onClick: () => void;
   glyph: string;
   label: string;
   isActive: boolean;
