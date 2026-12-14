@@ -17,7 +17,7 @@ describe('executionStatsToTreeData', function () {
         ],
       },
     };
-    const treeData = executionStatsToTreeData(executionStats as any);
+    const treeData = executionStatsToTreeData(executionStats);
     expect(treeData).to.deep.equal({
       id: 'stage-0',
       name: 'COLLSCAN',
@@ -73,7 +73,7 @@ describe('executionStatsToTreeData', function () {
       },
     };
 
-    const treeData = executionStatsToTreeData(executionStats as any);
+    const treeData = executionStatsToTreeData(executionStats);
     expect(treeData?.prevStageExecTimeMS).to.equal(15);
     expect(treeData?.curStageExecTimeMS).to.equal(20);
 
@@ -99,7 +99,7 @@ describe('executionStatsToTreeData', function () {
       },
     };
 
-    const treeData = executionStatsToTreeData(executionStats as any);
+    const treeData = executionStatsToTreeData(executionStats);
     expect(treeData?.prevStageExecTimeMS).to.equal(15);
     expect(treeData?.curStageExecTimeMS).to.equal(20);
   });
@@ -113,7 +113,7 @@ describe('executionStatsToTreeData', function () {
       },
     };
 
-    const treeData = executionStatsToTreeData(executionStats as any);
+    const treeData = executionStatsToTreeData(executionStats);
 
     expect(treeData?.highlights).to.deep.equal({
       'Index Name': 'test_index',
@@ -129,7 +129,7 @@ describe('executionStatsToTreeData', function () {
       },
     };
 
-    const treeData = executionStatsToTreeData(executionStats as any);
+    const treeData = executionStatsToTreeData(executionStats);
 
     expect(treeData?.highlights).to.deep.equal({
       'Transform by': '{"field":"value"}',
@@ -144,7 +144,7 @@ describe('executionStatsToTreeData', function () {
       },
     };
 
-    const treeData = executionStatsToTreeData(executionStats as any);
+    const treeData = executionStatsToTreeData(executionStats);
 
     expect(treeData?.highlights).to.deep.equal({
       'Documents Examined': 100,
@@ -162,7 +162,7 @@ describe('executionStatsToTreeData', function () {
       },
     };
 
-    const treeData = executionStatsToTreeData(executionStats as any);
+    const treeData = executionStatsToTreeData(executionStats);
 
     expect(treeData?.highlights).to.deep.equal({});
   });
@@ -180,11 +180,11 @@ describe('executionStatsToTreeData', function () {
       },
     };
 
-    expect(executionStatsToTreeData(shardInput as any)).to.have.property(
+    expect(executionStatsToTreeData(shardInput)).to.have.property(
       'isShard',
       true
     );
-    expect(executionStatsToTreeData(stageInput as any)).to.have.property(
+    expect(executionStatsToTreeData(stageInput)).to.have.property(
       'isShard',
       false
     );

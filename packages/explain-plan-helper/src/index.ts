@@ -7,7 +7,7 @@ import { getStageIndexFields } from './utils';
 const kParent = Symbol('ExplainPlan.kParent');
 
 export interface Stage {
-  stage: string;
+  stage?: string;
   [kParent]?: Stage | null;
   shardName?: string;
   indexName?: string;
@@ -47,19 +47,22 @@ export type ExplainDocument = {
   indexesUsed?: string[];
   [key: string]: unknown;
 };
-export type IndexInformation = { fields: Record<string, unknown> } & (
-  | { shard: string; index: string }
-  | { shard: string; index: null }
-  | { shard: null; index: string }
+export type IndexInformation = {
+  // A string when the server reports keyPattern as a string
+  fields: Record<string, unknown> | string;
+} & (
+  | { shard: string; index: string | undefined }
+  | { shard: string | undefined; index: null }
+  | { shard: null; index: string | undefined }
 );
 
-type IndexEntry = { fields?: Record<string, unknown> } & (
+type IndexEntry = { fields?: Record<string, unknown> | string } & (
   | {
-      index: string;
+      index: string | undefined;
       shard: string | null;
       stage: Stage | null;
     }
-  | { index: null; shard: string; stage: null }
+  | { index: null; shard: string | undefined; stage: null }
 );
 
 export type SerializedExplainPlan = Pick<
@@ -141,16 +144,13 @@ export class ExplainPlan {
       ret.push(
         stage === idhack
           ? { index: '_id_', shard, stage: null, fields: { _id: 1 } }
-          : { index: stage.indexName ?? '', shard, stage }
+          : { index: stage.indexName, shard, stage }
       );
     }
     if (this.isSharded) {
       for (const { shardName } of this.executionStats?.executionStages
         ?.shards ?? []) {
-        if (
-          shardName !== undefined &&
-          !ret.some((entry) => entry.shard === shardName)
-        ) {
+        if (!ret.some((entry) => entry.shard === shardName)) {
           ret.push({ index: null, shard: shardName, stage: null });
         }
       }
@@ -206,9 +206,8 @@ export class ExplainPlan {
   }
 
   get numShards(): number {
-    return this.isSharded
-      ? (this.executionStats?.executionStages?.shards?.length ?? 0)
-      : 0;
+    const shards = this.executionStats?.executionStages?.shards;
+    return shards ? shards.length : 0;
   }
 
   get isClusteredScan(): boolean {
@@ -240,7 +239,7 @@ export class ExplainPlan {
         }
         return acc;
       },
-      {} as Record<string, (string | null)[]>
+      {} as Record<string, (string | null | undefined)[]>
     );
 
     const indexNamesForAllShards = Object.values(indexInfoByShard);
