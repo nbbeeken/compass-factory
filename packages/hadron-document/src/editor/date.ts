@@ -38,8 +38,8 @@ export default class DateEditor extends StandardEditor {
         this.element.setValid();
         this.element._bubbleUp(ElementEvents.Edited, this.element);
       }
-    } catch (e: any) {
-      this.element.setInvalid(value, this.element.currentType, e.message);
+    } catch (e) {
+      this.element.setInvalid(value, this.element.currentType, e);
     }
   }
 

@@ -344,7 +344,7 @@ export class Element extends EventEmitter {
           }
         }
       } catch (e: unknown) {
-        this.setInvalid(this.currentValue, newType, (e as Error).message);
+        this.setInvalid(this.currentValue, newType, e);
       }
     }
   }
@@ -560,13 +560,14 @@ export class Element extends EventEmitter {
    *
    * @param value - The value.
    * @param newType - The new type.
-   * @param message - The error message.
+   * @param error - The caught error, or its message.
    */
-  setInvalid(value: BSONValue, newType: TypeCastTypes, message: string): void {
+  setInvalid(value: BSONValue, newType: TypeCastTypes, error: unknown): void {
     this.currentValue = value;
     this.currentType = newType;
     this.currentTypeValid = false;
-    this.invalidTypeMessage = message;
+    this.invalidTypeMessage =
+      error instanceof Error ? error.message : String(error);
     this._bubbleUp(ElementEvents.Invalid, this);
   }
 
