@@ -17,7 +17,7 @@ export async function countDocuments(
   }: { signal: AbortSignal; skip?: number; limit?: number } & Parameters<
     typeof dataService.aggregate
   >[2],
-  onSkippedError: (err: any) => void = () => {
+  onSkippedError: (err: unknown) => void = () => {
     // noop
   }
 ): Promise<number | null> {
@@ -50,7 +50,7 @@ export async function countDocuments(
     });
     // the collection could be empty
     result = array.length ? array[0].count : 0;
-  } catch (err: any) {
+  } catch (err) {
     // rethrow if we aborted along the way
     if (dataService.isCancelError(err)) {
       throw err;
@@ -74,7 +74,7 @@ export async function fetchShardingKeys(
   }: {
     signal: AbortSignal;
   } & Parameters<typeof dataService.find>[2],
-  onSkippedError: (err: any) => void = () => {
+  onSkippedError: (err: unknown) => void = () => {
     // noop
   }
 ): Promise<BSONObject> {

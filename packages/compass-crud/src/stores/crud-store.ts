@@ -1,4 +1,5 @@
 import type { Listenable, Store } from 'reflux';
+import { toError } from '@mongodb-js/compass-events';
 import Reflux from 'reflux';
 import toNS from '@mongodb-js/mongodb-ns';
 import { findIndex, isEmpty, isEqual } from 'lodash';
@@ -731,12 +732,12 @@ class CrudStoreImpl
       } else {
         doc.onUpdateBlocked();
       }
-    } catch (err: any) {
+    } catch (err) {
       doc.onUpdateError(
         new Error(
-          `An error occured when attempting to update the document: ${String(
-            err.message
-          )}`
+          `An error occured when attempting to update the document: ${
+            toError(err).message
+          }`
         )
       );
     }
@@ -827,12 +828,12 @@ class CrudStoreImpl
           docs: newDocs,
         });
       }
-    } catch (err: any) {
+    } catch (err) {
       doc.onUpdateError(
         new Error(
-          `An error occured when attempting to update the document: ${String(
-            err.message
-          )}`
+          `An error occured when attempting to update the document: ${
+            toError(err).message
+          }`
         )
       );
     }
@@ -942,9 +943,9 @@ class CrudStoreImpl
           abortSignal: signal,
         }
       );
-    } catch (err: any) {
+    } catch (err) {
       documents = [];
-      error = err;
+      error = toError(err);
     }
 
     const length = error ? 0 : documents.length;
@@ -1105,7 +1106,7 @@ class CrudStoreImpl
     if (!this.state.isUpdatePreviewSupported) {
       try {
         await parseShellBSON(updateText);
-      } catch (err: any) {
+      } catch (err) {
         if (abortController.signal.aborted) {
           return;
         }
@@ -1118,7 +1119,7 @@ class CrudStoreImpl
               changes: [],
             },
             serverError: undefined,
-            syntaxError: err,
+            syntaxError: toError(err),
             previewAbortController: undefined,
             isValidating: false,
           },
@@ -1151,7 +1152,7 @@ class CrudStoreImpl
     let update: BSONObject | BSONObject[];
     try {
       update = await parseShellBSON(updateText);
-    } catch (err: any) {
+    } catch (err) {
       if (abortController.signal.aborted) {
         // ignore this result because it is stale
         return;
@@ -1165,7 +1166,7 @@ class CrudStoreImpl
             changes: [],
           },
           serverError: undefined,
-          syntaxError: err,
+          syntaxError: toError(err),
           previewAbortController: undefined,
           isValidating: false,
         },
@@ -1188,7 +1189,7 @@ class CrudStoreImpl
         sample: 3,
         abortSignal: abortController.signal,
       });
-    } catch (err: any) {
+    } catch (err) {
       if (abortController.signal.aborted) {
         // ignore this result because it is stale
         return;
@@ -1201,7 +1202,7 @@ class CrudStoreImpl
           preview: {
             changes: [],
           },
-          serverError: err,
+          serverError: toError(err),
           syntaxError: undefined,
           previewAbortController: undefined,
           isValidating: false,
@@ -1285,16 +1286,17 @@ class CrudStoreImpl
         affectedDocuments: this.state.bulkUpdate.affected,
         onRefresh: () => void this.refreshDocuments(),
       });
-    } catch (err: any) {
+    } catch (err) {
+      const error = toError(err);
       openBulkUpdateFailureToast({
         affectedDocuments: this.state.bulkUpdate.affected,
-        error: err as Error,
+        error,
       });
 
       this.logger.log.error(
         mongoLogId(1_001_000_269),
         'Bulk Update Documents',
-        `Update operation failed: ${err.message}`,
+        `Update operation failed: ${error.message}`,
         err
       );
     }
@@ -1869,7 +1871,7 @@ class CrudStoreImpl
       ns,
       query.filter ?? {},
       countOptions,
-      (err: any) => {
+      (err) => {
         this.logger.log.warn(
           mongoLogId(1_001_000_288),
           'Documents',
