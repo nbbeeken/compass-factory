@@ -472,7 +472,9 @@ export const signIn =
     }
   };
 
-export const cancelSignIn = (reason?: any): AtlasSignInThunkAction<void> => {
+export const cancelSignIn = (
+  reason?: unknown
+): AtlasSignInThunkAction<void> => {
   return (dispatch, getState, { track }) => {
     // Can't cancel sign in after the flow was finished indicated by current
     // attempt id being set to null

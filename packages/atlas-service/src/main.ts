@@ -380,7 +380,7 @@ export class CompassAuthService {
     try {
       await this.revoke({ tokenType: 'refreshToken' });
     } catch (err) {
-      if (!(err as any).statusCode) {
+      if (!(err as { statusCode?: number }).statusCode) {
         throw err;
       }
       log.error(

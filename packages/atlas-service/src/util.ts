@@ -44,20 +44,22 @@ export function throwIfAtlasSignInDisabled(enableAtlasSignIn: boolean) {
  * https://www.mongodb.com/docs/atlas/api/atlas-admin-api-ref/#errors
  */
 function isAtlasAPIError(
-  err: any
+  err: unknown
 ): err is { error: number; errorCode: string; detail: string } {
-  return Boolean(err && err.error && err.errorCode && err.detail);
+  const e = err as Partial<Record<'error' | 'errorCode' | 'detail', unknown>>;
+  return Boolean(e && e.error && e.errorCode && e.detail);
 }
 
-function isCloudBackendError(err: any): err is {
+function isCloudBackendError(err: unknown): err is {
   errorCode: string;
   message: string;
   version: string;
   status: string;
 } {
-  return Boolean(
-    err && err.errorCode && err.message && err.version && err.status
-  );
+  const e = err as Partial<
+    Record<'errorCode' | 'message' | 'version' | 'status', unknown>
+  >;
+  return Boolean(e && e.errorCode && e.message && e.version && e.status);
 }
 
 export async function throwIfNotOk(
