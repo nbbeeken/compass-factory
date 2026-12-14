@@ -363,18 +363,45 @@ function showConnectWindow(
   return window;
 }
 
+function isFindInPageOptions(value: unknown): value is FindInPageOptions {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Object.values(value).every(
+      (option) => option === undefined || typeof option === 'boolean'
+    )
+  );
+}
+
 const onFindInPage = (
   evt: HadronIpcMainEvent,
-  searchTerm: string,
-  opt: FindInPageOptions = {}
+  searchTerm: unknown,
+  opt: unknown = {}
 ) => {
+  if (typeof searchTerm !== 'string' || !isFindInPageOptions(opt)) {
+    throw new TypeError('Expected a search term and find in page options');
+  }
   evt.sender.findInPage(searchTerm, opt);
 };
 
-const onStopFindInPage = (
-  evt: HadronIpcMainEvent,
-  action: 'clearSelection' | 'keepSelection' | 'activateSelection'
-) => {
+const STOP_FIND_IN_PAGE_ACTIONS = [
+  'clearSelection',
+  'keepSelection',
+  'activateSelection',
+] as const;
+
+function isStopFindInPageAction(
+  value: unknown
+): value is (typeof STOP_FIND_IN_PAGE_ACTIONS)[number] {
+  return STOP_FIND_IN_PAGE_ACTIONS.some((action) => action === value);
+}
+
+const onStopFindInPage = (evt: HadronIpcMainEvent, action: unknown) => {
+  if (!isStopFindInPageAction(action)) {
+    throw new TypeError(
+      `Unexpected stop find in page action: ${String(action)}`
+    );
+  }
   evt.sender.stopFindInPage(action);
 };
 
@@ -446,8 +473,12 @@ class CompassWindowManager {
         return getWindowAutoConnectPreferences(bw, compassApp.preferences);
       },
       'test:show-connect-window': () => void showConnectWindow(compassApp),
-      'app:connect-in-new-window': (event, connectionId: string) =>
-        void showConnectWindow(compassApp, { connectionId }),
+      'app:connect-in-new-window': (event, connectionId) => {
+        if (typeof connectionId !== 'string') {
+          throw new TypeError('Expected connection id to be a string');
+        }
+        void showConnectWindow(compassApp, { connectionId });
+      },
     });
 
     ipcMain?.on('show-file', (evt, filename: string) => {

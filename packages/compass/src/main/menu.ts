@@ -23,6 +23,29 @@ const track = createIpcTrack();
 type MenuItemConstructorOptions = CompassAppMenu; // Alias to reduce diff complexity
 type MenuTemplate = CompassAppMenu | CompassAppMenu[];
 
+type ModifyApplicationMenuParams = Parameters<
+  RendererDefinedMenuState['modifyApplicationMenuHandler']
+>[0];
+
+// The menu tree is built by the compass-electron-menu renderer provider from
+// the same types; checking every nested item isn't worth it, so only the
+// shape that identifies the update is verified
+function assertModifyApplicationMenuParams(
+  value: unknown
+): asserts value is ModifyApplicationMenuParams {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('id' in value) ||
+    typeof value.id !== 'string' ||
+    ('menu' in value &&
+      value.menu !== undefined &&
+      (typeof value.menu !== 'object' || value.menu === null))
+  ) {
+    throw new TypeError('Expected application menu params with a string id');
+  }
+}
+
 const debug = createDebug('mongodb-compass:menu');
 
 const COMPASS_HELP = 'https://docs.mongodb.com/compass/';
@@ -494,11 +517,16 @@ class CompassMenu {
     });
 
     ipcMain?.respondTo({
-      [RendererDefinedMenuState.modifyApplicationMenuIpcEvent]: (ev, params) =>
+      [RendererDefinedMenuState.modifyApplicationMenuIpcEvent]: (
+        ev,
+        params
+      ) => {
+        assertModifyApplicationMenuParams(params);
         this.updateMenu((state) => ({
           rendererState:
             state.rendererState.modifyApplicationMenuHandler(params),
-        })),
+        }));
+      },
     });
 
     preferences.onPreferenceValueChanged('theme', (newTheme: THEMES) => {

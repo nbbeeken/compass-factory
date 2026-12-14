@@ -448,7 +448,7 @@ class Application {
 
   private async getWindowAutoConnectPreferences(): Promise<AutoConnectPreferences> {
     return (
-      (await ipcRenderer?.call(
+      (await ipcRenderer?.call<AutoConnectPreferences>(
         'compass:get-window-auto-connect-preferences'
       )) ?? { shouldAutoConnect: false }
     );
@@ -456,8 +456,9 @@ class Application {
 
   private async checkSecretStorageIsAvailable(): Promise<boolean> {
     return (
-      (await ipcRenderer?.call('compass:check-secret-storage-is-available')) ??
-      false
+      (await ipcRenderer?.call<boolean>(
+        'compass:check-secret-storage-is-available'
+      )) ?? false
     );
   }
 
