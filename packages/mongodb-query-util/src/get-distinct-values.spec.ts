@@ -16,7 +16,7 @@ describe('#getDistinctValues', function () {
 
   context('when the field is not an object', function () {
     it('returns the field in an array', function () {
-      expect(getDistinctValues('test' as any)).to.deep.equal(['test']);
+      expect(getDistinctValues('test')).to.deep.equal(['test']);
     });
   });
 });
