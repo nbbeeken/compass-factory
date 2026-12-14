@@ -1,12 +1,7 @@
 import { createLogger } from '@mongodb-js/compass-logging';
+import type { WindowWithIntercomGlobals } from './intercom-script';
 
 const { debug } = createLogger('COMPASS-INTERCOM');
-
-type WindowWithIntercomGlobals = Window &
-  typeof globalThis & {
-    Intercom?: (...args: any[]) => any;
-    attachEvent?: (...args: any[]) => any;
-  };
 
 export const IntercomTrackingEvents = {
   submittedNlPrompt: 'submitted-nl-prompt',
