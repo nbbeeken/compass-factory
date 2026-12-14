@@ -150,6 +150,7 @@ export type PluginHeaderProps<T extends AnyWorkspace['type']> =
 
 export type WorkspacePlugin<T extends AnyWorkspace['type']> = {
   name: T;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- providers of all workspace types have different props and services but are looked up by runtime tab type
   provider: CompassPluginComponent<any, any, any>;
   content: (props: WorkspacePluginProps<T>) => React.ReactNode;
   header: (props: PluginHeaderProps<T>) => React.ReactNode;
