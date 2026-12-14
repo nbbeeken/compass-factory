@@ -42,7 +42,7 @@ type ConfirmationCallback = (value: boolean) => void;
 type OnShowConfirmationProperties = {
   props: ConfirmationProperties;
   resolve: ConfirmationCallback;
-  reject: (err?: any) => void;
+  reject: (err?: unknown) => void;
   confirmationId: number;
 };
 

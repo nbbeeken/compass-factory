@@ -21,7 +21,7 @@ const badgeStyles = css({
 });
 
 type KeyListProps = {
-  keys: { field: string; value: any }[];
+  keys: { field: string; value: unknown }[];
   'data-testid'?: string;
 };
 

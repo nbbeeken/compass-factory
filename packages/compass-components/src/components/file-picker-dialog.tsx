@@ -226,7 +226,8 @@ export function createJSDomFileInputDummyBackend(): () => FileInputBackend {
       return () => void 0;
     },
     getPathForFile(file: File) {
-      return (file as any).path;
+      // Non-standard `path` (set by older Electron versions and by tests)
+      return (file as File & { path?: string }).path;
     },
   });
 }
