@@ -1,5 +1,6 @@
 import type { Readable, Duplex } from 'node:stream';
 import { addAbortSignal } from 'node:stream';
+import { toError } from '@mongodb-js/compass-events';
 import type { Document } from 'bson';
 import stripBomStream from 'strip-bom-stream';
 import { createDebug } from '../utils/logger';
@@ -168,19 +169,18 @@ export async function doImport(
       let doc: Document;
       try {
         doc = transformer.transform(chunk);
-      } catch (err: unknown) {
+      } catch (err) {
         ++numParseErrors;
         // deal with transform error
+        const error = toError(err);
 
         // rethrow with the line number / array index appended to aid debugging
-        (err as Error).message = `${
-          (err as Error).message
-        }${transformer.lineAnnotation(numProcessed)}`;
+        error.message += transformer.lineAnnotation(numProcessed);
 
         if (stopOnErrors) {
-          throw err;
+          throw error;
         } else {
-          const transformedError = errorToJSON(err);
+          const transformedError = errorToJSON(error);
           debug('transform error', transformedError);
           errorCallback?.(transformedError);
         }

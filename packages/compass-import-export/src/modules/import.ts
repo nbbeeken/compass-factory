@@ -1,6 +1,8 @@
+import { toError } from '@mongodb-js/compass-events';
 import _ from 'lodash';
 import type { Reducer } from 'redux';
 import type { DataService } from '@mongodb-js/mongodb-data-service';
+import type { WriteError } from 'mongodb';
 import { showErrorDetails } from '@mongodb-js/compass-components';
 import PROCESS_STATUS from '../constants/process-status';
 import FILE_TYPES from '../constants/file-types';
@@ -12,7 +14,11 @@ import type {
   CSVParsableFieldType,
   CSVField,
 } from '../csv/csv-types';
-import type { ErrorJSON, ImportResult } from '../import/import-types';
+import type {
+  ErrorJSON,
+  ImportError,
+  ImportResult,
+} from '../import/import-types';
 import { csvHeaderNameToFieldName } from '../csv/csv-utils';
 import { guessFileType } from '../import/guess-filetype';
 import { listCSVFields } from '../import/list-csv-fields';
@@ -169,13 +175,14 @@ const onFileSelectError = (error: Error) => ({
 
 // Chromium throws a NotReadableError when reading a File whose contents
 // changed on disk after it was selected.
-function toFileReadError(err: any) {
-  if (err?.name === 'NotReadableError') {
+function toFileReadError(err: unknown): Error {
+  const error = toError(err);
+  if (error.name === 'NotReadableError') {
     return new Error(
       'The file changed since it was selected. Select it again.'
     );
   }
-  return err;
+  return error;
 }
 
 export const startImport = (): ImportThunkAction<Promise<void>> => {
@@ -331,8 +338,9 @@ export const startImport = (): ImportThunkAction<Promise<void>> => {
       }
 
       progressCallback.flush();
-    } catch (error: any) {
-      const err = toFileReadError(error);
+    } catch (error) {
+      const err: ImportError & { writeErrors?: WriteError[] } =
+        toFileReadError(error);
       track(
         'Import Completed',
         {
@@ -358,10 +366,9 @@ export const startImport = (): ImportThunkAction<Promise<void>> => {
       debug('Error while importing:', err.stack);
 
       progressCallback.flush();
-      const errInfo =
-        err?.writeErrors?.length && err?.writeErrors[0]?.err?.errInfo;
+      const errInfo = err.writeErrors?.[0]?.err?.errInfo;
       showFailedToast(
-        err as Error,
+        err,
         errInfo &&
           (() =>
             showErrorDetails({
@@ -370,7 +377,7 @@ export const startImport = (): ImportThunkAction<Promise<void>> => {
             }))
       );
 
-      dispatch(onFailed(err as Error));
+      dispatch(onFailed(err));
       return;
     } finally {
       await errorLog?.close().catch((err) => {
@@ -772,7 +779,7 @@ export const selectImportFile = (
       if (detected.type === 'csv') {
         await dispatch(loadCSVPreviewDocs());
       }
-    } catch (error: any) {
+    } catch (error) {
       const err = toFileReadError(error);
       log.info(
         mongoLogId(1_001_000_189),
@@ -789,14 +796,10 @@ export const selectImportFile = (
         // TextDecoder just "...not valid."
         err?.message?.includes('The encoded data was not valid')
       ) {
-        err.message = `Unable to load the file. Make sure the file is valid CSV or JSON. Error: ${
-          err?.message as string
-        }`;
+        err.message = `Unable to load the file. Make sure the file is valid CSV or JSON. Error: ${err?.message}`;
       }
 
-      dispatch(
-        onFileSelectError(err instanceof Error ? err : new Error(String(err)))
-      );
+      dispatch(onFileSelectError(toError(err)));
     }
   };
 };

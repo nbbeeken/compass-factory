@@ -1,4 +1,5 @@
 import { Transform } from 'node:stream';
+import { toError } from '@mongodb-js/compass-events';
 
 // Emits the decoded text rather than the original bytes so that every chunk
 // ends on a character boundary: papaparse decodes each chunk on its own and
@@ -14,8 +15,8 @@ export class Utf8Validator extends Transform {
     let text: string;
     try {
       text = this.decoder.decode(chunk, { stream: true });
-    } catch (err: any) {
-      cb(err);
+    } catch (err) {
+      cb(toError(err));
       return;
     }
     cb(null, text);
@@ -25,8 +26,8 @@ export class Utf8Validator extends Transform {
     let text: string;
     try {
       text = this.decoder.decode(new Uint8Array());
-    } catch (err: any) {
-      cb(err);
+    } catch (err) {
+      cb(toError(err));
       return;
     }
     cb(null, text);

@@ -20,6 +20,10 @@ export type ImportResult = {
   hasUnboundArray: boolean;
 };
 
+export type ImportError = Error & {
+  result?: ImportResult;
+};
+
 export type ErrorJSON = {
   name: string;
   message: string;
