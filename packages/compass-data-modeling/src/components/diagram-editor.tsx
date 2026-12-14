@@ -231,7 +231,8 @@ const DiagramContent: React.FunctionComponent<{
   const setDiagramContainerRef = useCallback((ref: HTMLDivElement | null) => {
     if (ref) {
       // For debugging purposes, we attach the diagram to the ref.
-      (ref as any)._diagram = diagram.current;
+      (ref as HTMLDivElement & { _diagram?: typeof diagram.current })._diagram =
+        diagram.current;
     }
   }, []);
 

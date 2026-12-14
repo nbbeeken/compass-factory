@@ -90,7 +90,7 @@ export function getValuesFromPath(doc: unknown, path: string[]): unknown[] {
   const slice: unknown = Reflect.get(doc, currentPath);
   // For arrays, recursively pick up all the values for provided path
   if (Array.isArray(slice)) {
-    return slice.flatMap((item) => {
+    return slice.flatMap((item: unknown) => {
       return getValuesFromPath(item, restPath);
     });
   }
@@ -188,13 +188,12 @@ export async function inferForeignToLocalRelationshipsForCollection(
             // exact match
             const expectedCount =
               idSchema.bsonType === 'objectId' ? 1 : sampleDocs.length;
+            // _id values may be of any BSON type, but Filter<Document> types
+            // _id as ObjectId, so build the filter as a plain Document
+            const idFilter: Document = { _id: { $in: sampleDocs } };
             const matchingDocCount = await dataService.count(
               foreignNamespace,
-              {
-                _id: {
-                  $in: sampleDocs as any[], // driver wants this to be an ObjectId unless a generic type for the filter is provided, we don't currently support passing this generic value on data service level
-                },
-              },
+              idFilter,
               { hint: { _id: 1 }, maxTimeMS: 10_000, limit: expectedCount },
               { abortSignal, fallbackReadPreference: 'secondaryPreferred' }
             );

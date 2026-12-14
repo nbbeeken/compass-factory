@@ -211,7 +211,9 @@ const ReselectCollectionsModal: React.FunctionComponent<
           ),
         };
       default:
-        throw new Error(`Unknown diagram generation step: "${currentStep}"`);
+        throw new Error(
+          `Unknown diagram generation step: "${String(currentStep)}"`
+        );
     }
   }, [
     currentStep,

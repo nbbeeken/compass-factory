@@ -176,7 +176,11 @@ export const DiagramEditorToolbar: React.FunctionComponent<{
             open={isAddCollectionMenuOpen}
             setOpen={setIsAddCollectionMenuOpen}
             data-testid="add-collection-menu"
-            trigger={({ onClick }: any) => {
+            trigger={({
+              onClick,
+            }: {
+              onClick: React.MouseEventHandler<HTMLButtonElement>;
+            }) => {
               return (
                 <Tooltip
                   trigger={
