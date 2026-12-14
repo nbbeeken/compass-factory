@@ -1,7 +1,7 @@
 import type { TypeCastTypes } from '@mongodb-js/hadron-type-checker';
 import TypeChecker from '@mongodb-js/hadron-type-checker';
 import { ElementEvents } from '../element-events';
-import type { BSONValue } from '../utils';
+import type { BSONArray, BSONObject, BSONValue } from '../utils';
 import { fieldStringLen } from '../utils';
 import type { Element } from '../element';
 
@@ -53,7 +53,7 @@ export default class StandardEditor {
    */
   paste(value: string): void {
     if (ARRAY_OR_OBJECT.exec(value)) {
-      this.edit(JSON.parse(value));
+      this.edit(JSON.parse(value) as BSONObject | BSONArray);
       this.element._bubbleUp(ElementEvents.Converted, this.element);
     } else {
       this.edit(value);

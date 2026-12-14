@@ -167,7 +167,10 @@ export class Element extends EventEmitter {
         : this.parent.originalExpandableValue;
     }
     const parentDecryptedKeys =
-      parentValue && (parentValue as any)[Symbol.for('@@mdb.decryptedKeys')];
+      parentValue &&
+      (parentValue as Record<symbol, string[] | undefined>)[
+        Symbol.for('@@mdb.decryptedKeys')
+      ];
 
     this.decrypted = (parentDecryptedKeys || [])
       .map(String)

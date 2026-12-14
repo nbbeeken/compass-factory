@@ -10,11 +10,13 @@ export interface ObjectGeneratorOptions {
 }
 
 function maybeDecorateWithDecryptedKeys(
-  object: Record<string, unknown> | unknown[],
+  object: (Record<string, unknown> | unknown[]) & {
+    [DECRYPTED_KEYS]?: string[];
+  },
   element: Element
 ) {
   if (element.isValueDecrypted()) {
-    if (!(object as any)[DECRYPTED_KEYS]) {
+    if (!object[DECRYPTED_KEYS]) {
       // non-enumerable object[DECRYPTED_KEYS] = []
       Object.defineProperty(object, DECRYPTED_KEYS, {
         value: [],
@@ -23,7 +25,7 @@ function maybeDecorateWithDecryptedKeys(
         enumerable: false,
       });
     }
-    (object as any)[DECRYPTED_KEYS].push(String(element.currentKey));
+    object[DECRYPTED_KEYS]?.push(String(element.currentKey));
   }
 }
 
@@ -412,8 +414,10 @@ export class ObjectGenerator {
 
   // Return a $getField expression that evaluates to the current value
   // of the document at `path`.
-  private static createGetFieldExpr(path: SubfieldDescription[]): BSONObject {
-    return path.reduce(
+  private static createGetFieldExpr(
+    path: SubfieldDescription[]
+  ): BSONObject | string {
+    return path.reduce<BSONObject | string>(
       (input, { key, isArrayIndex }) =>
         isArrayIndex
           ? {
@@ -425,7 +429,7 @@ export class ObjectGenerator {
                 input,
               },
             },
-      '$$ROOT' as any
+      '$$ROOT'
     );
   }
 
@@ -435,7 +439,7 @@ export class ObjectGenerator {
     path: SubfieldDescription[],
     value: BSONValue | typeof DoesNotExist
   ): BSONValue {
-    return path.reduceRight(
+    return path.reduceRight<BSONValue>(
       (value, { key, isArrayIndex }, idx, array) => {
         const input = ObjectGenerator.createGetFieldExpr(array.slice(0, idx));
         if (!isArrayIndex) {
@@ -469,7 +473,7 @@ export class ObjectGenerator {
           },
         };
       },
-      (value === DoesNotExist ? '$$REMOVE' : { $literal: value }) as any
+      value === DoesNotExist ? '$$REMOVE' : { $literal: value }
     );
   }
 
@@ -509,7 +513,7 @@ export class ObjectGenerator {
         includeUpdatedFields
       );
 
-    const query: any = {};
+    const query: BSONObject = {};
     if (
       originalFields.some(({ path }) =>
         path.some(({ key }) => key.includes('.') || key.startsWith('$'))
@@ -517,7 +521,7 @@ export class ObjectGenerator {
     ) {
       // Some of the keys in this query are only accesible via $getField,
       // which was introduced in MongoDB 5.0.
-      const equalityMatches: any[] = [];
+      const equalityMatches: BSONObject[] = [];
       for (const { path, value } of originalFields) {
         const getFieldExpr = ObjectGenerator.createGetFieldExpr(path);
         equalityMatches.push(
