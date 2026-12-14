@@ -196,11 +196,13 @@ async function getDiagramNodes(
   let nodes: Node[] = [];
   await browser.waitUntil(async () => {
     nodes = await browser.execute(function (selector) {
+      // eslint-disable-next-line no-restricted-globals -- runs in the browser via browser.execute
       const node = document.querySelector(selector);
       if (!node) {
         throw new Error(`Element with selector ${selector} not found`);
       }
 
+      // eslint-disable-next-line no-restricted-globals -- runs in the browser via browser.execute
       return (node as Element & { _diagram: DiagramInstance })._diagram
         .getNodes()
         .map((node: Node): Node => ({
@@ -225,10 +227,12 @@ async function getDiagramEdges(
   let edges: Edge[] = [];
   await browser.waitUntil(async () => {
     edges = await browser.execute(function (selector) {
+      // eslint-disable-next-line no-restricted-globals -- runs in the browser via browser.execute
       const node = document.querySelector(selector);
       if (!node) {
         throw new Error(`Element with selector ${selector} not found`);
       }
+      // eslint-disable-next-line no-restricted-globals -- runs in the browser via browser.execute
       return (node as Element & { _diagram: DiagramInstance })._diagram
         .getEdges()
         .map((edge: Edge): Edge => ({

@@ -122,13 +122,15 @@ describe('networkTraffic: false / Isolated Edition', function () {
           !/^\[2001:4860:4860::8888\]:443$/.test(target)
       )
     ) {
-      throw new Error(`Connected to unexpected host! ${[...connectTargets]}`);
+      throw new Error(
+        `Connected to unexpected host! ${[...connectTargets].join(',')}`
+      );
     }
     if (![...connectTargets].some((target) => /:27091$/.test(target))) {
       throw new Error(
         `Missed connection to database server in connect trace! ${[
           ...connectTargets,
-        ]}`
+        ].join(',')}`
       );
     }
   });
