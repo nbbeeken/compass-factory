@@ -326,9 +326,7 @@ export function createElectronRendererConfig(
       : {},
     opts.mode === 'production'
       ? {
-          plugins: [
-            new MiniCssExtractPlugin(),
-          ] as unknown as WebpackPluginInstance[],
+          plugins: [new MiniCssExtractPlugin()],
         }
       : {},
     isServe(opts)
