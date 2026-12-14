@@ -1,3 +1,4 @@
+import { toError } from '@mongodb-js/compass-events';
 import { EJSON } from 'bson';
 import { cloneDeep } from 'lodash';
 import type {
@@ -256,14 +257,15 @@ export async function deserializeConnections(
         return connectionInfo;
       })
     );
-  } catch (err: any) {
+  } catch (err) {
     if (err instanceof CompassImportError) {
       throw err;
     }
+    const { message, stack } = toError(err);
     const newErr = new CompassImportError(
-      `Could not parse connections list: ${String(err.message)}`
+      `Could not parse connections list: ${message}`
     );
-    newErr.stack = err.stack;
+    newErr.stack = stack;
     throw newErr;
   }
 
