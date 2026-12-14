@@ -1,4 +1,12 @@
-import type { Circle, Polygon } from 'leaflet';
+import type { Circle, LatLng, Polygon } from 'leaflet';
+
+// Leaflet's typings don't declare the internal fields read here.
+export type LeafletIdInternals = { _leaflet_id: number };
+type CircleInternals = LeafletIdInternals & {
+  _latlng: LatLng;
+  _mRadius: number;
+};
+type PolygonInternals = LeafletIdInternals & { _latlngs: LatLng[][] };
 
 const METERS_IN_MILE = 1609.344;
 const RADIANS = 3963.2;
@@ -137,11 +145,12 @@ const addCircleLayer = (
   allLayers: Record<string, InternalLayer>
 ) => {
   const layers = { ...allLayers };
-  layers[(layer as any)._leaflet_id] = {
+  const { _leaflet_id, _latlng, _mRadius } = layer as Circle & CircleInternals;
+  layers[_leaflet_id] = {
     field: field,
-    lat: (layer as any)._latlng.lat,
-    lng: (layer as any)._latlng.lng,
-    radius: (layer as any)._mRadius,
+    lat: _latlng.lat,
+    lng: _latlng.lng,
+    radius: _mRadius,
     type: 'circle',
   };
   return layers;
@@ -162,9 +171,10 @@ const addPolygonLayer = (
   allLayers: Record<string, InternalLayer>
 ) => {
   const layers = { ...allLayers };
-  layers[(layer as any)._leaflet_id] = {
+  const { _leaflet_id, _latlngs } = layer as Polygon & PolygonInternals;
+  layers[_leaflet_id] = {
     field: field,
-    coordinates: coordinates((layer as any)._latlngs),
+    coordinates: coordinates(_latlngs),
     type: 'polygon',
   };
   return layers;
@@ -184,9 +194,9 @@ export const addLayer = (
   layer: Circle | Polygon,
   layers: Record<string, InternalLayer>
 ) => {
-  if ((layer as any)._latlngs) {
+  if ((layer as Partial<PolygonInternals>)._latlngs) {
     return addPolygonLayer(field, layer as Polygon, layers);
-  } else if ((layer as any)._latlng) {
+  } else if ((layer as Partial<CircleInternals>)._latlng) {
     return addCircleLayer(field, layer as Circle, layers);
   }
   return layers;

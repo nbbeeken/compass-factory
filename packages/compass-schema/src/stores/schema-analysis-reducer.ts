@@ -13,7 +13,11 @@ import {
   ANALYSIS_STATE_COMPLETE,
   ANALYSIS_STATE_INITIAL,
 } from '../constants/analysis-states';
-import { addLayer, generateGeoQuery } from '../modules/geo';
+import {
+  addLayer,
+  generateGeoQuery,
+  type LeafletIdInternals,
+} from '../modules/geo';
 import {
   analyzeSchema,
   calculateSchemaMetadata,
@@ -194,7 +198,9 @@ export const geoLayersDeleted = (
 ): SchemaThunkAction<void> => {
   return (dispatch, getState, { geoLayersRef }) => {
     layers.eachLayer((layer) => {
-      delete geoLayersRef.current[(layer as any)._leaflet_id];
+      delete geoLayersRef.current[
+        (layer as Layer & LeafletIdInternals)._leaflet_id
+      ];
     });
     onDeleted(generateGeoQuery(geoLayersRef.current));
   };

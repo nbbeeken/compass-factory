@@ -153,7 +153,7 @@ function getSemanticType(
   type: SchemaType,
   enableMaps: boolean
 ): SchemaType & {
-  values?: any[];
+  values?: unknown[];
   types?: SchemaType[];
 } {
   // Check if the type represents geo coordinates, if privacy settings allow.
