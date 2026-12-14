@@ -447,13 +447,18 @@ class Application {
   }
 
   private async getWindowAutoConnectPreferences(): Promise<AutoConnectPreferences> {
-    return await ipcRenderer?.call(
-      'compass:get-window-auto-connect-preferences'
+    return (
+      (await ipcRenderer?.call(
+        'compass:get-window-auto-connect-preferences'
+      )) ?? { shouldAutoConnect: false }
     );
   }
 
   private async checkSecretStorageIsAvailable(): Promise<boolean> {
-    return await ipcRenderer?.call('compass:check-secret-storage-is-available');
+    return (
+      (await ipcRenderer?.call('compass:check-secret-storage-is-available')) ??
+      false
+    );
   }
 
   async init() {
