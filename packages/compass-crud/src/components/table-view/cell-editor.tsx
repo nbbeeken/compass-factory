@@ -60,8 +60,11 @@ export interface DocumentTableRowNode extends IRowNode {
   };
 }
 
-export type CellEditorProps = Omit<ICellEditorParams, 'node' | 'context'> & {
-  value: Element;
+export type CellEditorProps = Omit<
+  ICellEditorParams,
+  'value' | 'node' | 'context'
+> & {
+  value: Element | undefined;
   node: DocumentTableRowNode;
   api: GridApi;
   context: GridContext;
@@ -144,7 +147,7 @@ class CellEditor
         this.setState({ fieldName: String(this.element.currentKey) });
       }
       /* If this column has just been added */
-      this.newField = value.currentKey === '$new';
+      this.newField = this.element.currentKey === '$new';
     }
 
     const displayType = getDisplayType(
