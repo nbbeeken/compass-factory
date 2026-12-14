@@ -53,7 +53,7 @@
     "analyze": "npm run webpack -- --mode production --analyze",
     "watch": "npm run webpack -- --mode development --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "eslint": "eslint-compass",
+    "eslint": "eslint-compass --max-warnings=0",
     "prettier": "prettier-compass",
     "lint": "npm run eslint . && npm run prettier -- --check .",
     "depcheck": "depcheck",

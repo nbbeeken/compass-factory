@@ -33,7 +33,7 @@
     "prepublishOnly": "npm run compile && compass-scripts check-exports-exist",
     "compile": "tsc -p tsconfig-build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "eslint": "eslint-compass",
+    "eslint": "eslint-compass --max-warnings=0",
     "prettier": "prettier-compass",
     "lint": "npm run eslint . && npm run prettier -- --check .",
     "depcheck": "compass-scripts check-peer-deps && depcheck",
