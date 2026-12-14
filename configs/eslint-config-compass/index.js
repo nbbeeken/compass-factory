@@ -51,8 +51,19 @@ const extraTsRules = {
   ],
   // We use chai outside of tests, hence applying these rules to all ts files
   ...chaiFriendly.configs.recommended.rules,
-  '@typescript-eslint/prefer-promise-reject-errors': 'off',
-  '@typescript-eslint/only-throw-error': 'off',
+  // Forwarding a caught or abort reason is fine, inventing a non-Error is not
+  '@typescript-eslint/prefer-promise-reject-errors': [
+    'error',
+    { allowThrowingAny: true, allowThrowingUnknown: true },
+  ],
+  '@typescript-eslint/only-throw-error': [
+    'error',
+    {
+      allowThrowingAny: true,
+      allowThrowingUnknown: true,
+      allowRethrowing: true,
+    },
+  ],
 
   // TODO: a lot new hits with latest typescript-eslint, we should gradually
   // clean those out and re-enable the rules

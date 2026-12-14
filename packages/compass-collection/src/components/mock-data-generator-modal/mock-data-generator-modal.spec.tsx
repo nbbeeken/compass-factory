@@ -564,7 +564,7 @@ describe('MockDataGeneratorModal', () => {
     it('stays on the current step when an error is encountered during faker schema generation', async () => {
       const mockServices = createMockServices();
       mockServices.atlasAiService.getMockDataSchema = () =>
-        Promise.reject('faker schema generation failed');
+        Promise.reject(new Error('faker schema generation failed'));
       await renderModal({ mockServices });
 
       expect(screen.getByTestId('raw-schema-confirmation')).to.exist;
