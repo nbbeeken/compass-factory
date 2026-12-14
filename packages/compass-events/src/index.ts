@@ -8,6 +8,7 @@ export {
   waitUntil,
 } from './events';
 export type { EventSource } from './events';
+export { toError } from './to-error';
 export {
   utilityPortChannel,
   isUtilityPortChannel,
