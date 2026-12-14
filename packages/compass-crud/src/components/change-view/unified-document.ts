@@ -20,7 +20,7 @@ const differ = jsondiffpatch.create({
     // use case.
     minLength: Infinity, // don't do a text diff on bson values
   },
-  objectHash: function (obj: any) {
+  objectHash: function (obj: unknown) {
     // Probably not the most efficient, but gets the job done. This is used by
     // jsondiffpatch when diffing arrays that contain objects to be able to
     // determine which objects in the left and right docs are the same ones.
@@ -96,7 +96,7 @@ export type ArrayItemBranch = UnifiedBranch & {
 
 export type Branch = {
   path: ObjectPath;
-  value: any;
+  value: unknown;
 };
 
 export type BranchesWithChanges = {
@@ -124,7 +124,7 @@ function propertiesWithChanges({
       ? (right as Branch).value
       : (left as Branch).value;
 
-  const properties = Object.entries(value).map(
+  const properties = Object.entries(value as Record<string, unknown>).map(
     ([objectKey, leftValue]): PropertyBranch => {
       const prop = {
         implicitChangeType,
@@ -151,7 +151,7 @@ function propertiesWithChanges({
       const newRight: Branch | undefined = right
         ? {
             path: [...right.path, objectKey],
-            value: right.value[objectKey],
+            value: (right.value as Record<string, unknown>)[objectKey],
           }
         : undefined;
 
@@ -325,7 +325,7 @@ function itemsWithChanges({
     implicitChangeType === 'added'
       ? (right as Branch).value
       : (left as Branch).value
-  ) as any[];
+  ) as unknown[];
 
   const items = value.map((leftValue, index): ItemBranch => {
     const item = {

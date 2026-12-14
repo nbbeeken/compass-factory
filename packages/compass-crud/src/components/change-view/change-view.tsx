@@ -1,6 +1,10 @@
 import React, { useState, useContext, createContext, useMemo } from 'react';
 import { type Document } from 'bson';
-import TypeChecker, { getBsonType } from '@mongodb-js/hadron-type-checker';
+import TypeChecker, {
+  getBsonType,
+  type TypeCastMap,
+  type TypeCastTypes,
+} from '@mongodb-js/hadron-type-checker';
 
 import {
   BSONValue,
@@ -28,6 +32,8 @@ import type {
   Branch,
 } from './unified-document';
 import { getValueShape } from './shape-utils';
+
+type LeafValue = TypeCastMap[TypeCastTypes];
 
 type LeftRightContextType = {
   left: Document;
@@ -484,12 +490,13 @@ function getChangeType(obj: UnifiedBranch) {
   return obj.changeType;
 }
 
-function lookupValue(path: ObjectPath, value: any): any {
+function lookupValue(path: ObjectPath, value: unknown): unknown {
   const [head, ...rest] = path;
+  const child = (value as Record<string | number, unknown>)[head];
   if (rest.length) {
-    return lookupValue(rest, value[head]);
+    return lookupValue(rest, child);
   }
-  return value[head];
+  return child;
 }
 
 const changeValueStyles = css({
@@ -515,10 +522,10 @@ function ChangeLeaf({ obj }: { obj: UnifiedBranch }) {
   const darkMode = useDarkMode();
 
   const leftValue = includeLeft
-    ? lookupValue((obj.left as Branch).path, left)
+    ? (lookupValue((obj.left as Branch).path, left) as LeafValue)
     : undefined;
   const rightValue = includeRight
-    ? lookupValue((obj.right as Branch).path, right)
+    ? (lookupValue((obj.right as Branch).path, right) as LeafValue)
     : undefined;
 
   return (
