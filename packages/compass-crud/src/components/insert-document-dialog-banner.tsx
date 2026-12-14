@@ -81,7 +81,7 @@ export function InsertDocumentDialogBanner({
         variant: 'danger' as const,
         ...(documentWriteError.info && {
           action: {
-            onClick: function () {
+            onClick: () => {
               showErrorDetails({
                 details: documentWriteError.info!,
                 closeAction: 'back',

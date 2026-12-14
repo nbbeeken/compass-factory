@@ -268,9 +268,13 @@ const useViewScrollTop = (view: DocumentView, isFetching: boolean) => {
     }
 
     return () => {
-      setCurrentViewInitialScrollTopRef.current(
-        scrollRef.current?.scrollTop ?? 0
-      );
+      // Both refs must be read on unmount: scrollRef is shared with the
+      // virtual lists so its node changes after mount, and the setter depends
+      // on the current view.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      const scrollTop = scrollRef.current?.scrollTop ?? 0;
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      setCurrentViewInitialScrollTopRef.current(scrollTop);
     };
   }, [currentViewInitialScrollTopRef, setCurrentViewInitialScrollTopRef]);
 
