@@ -56,7 +56,7 @@ export function useVirtualGridArrowNavigation<
   resetActiveItemOnBlur?: boolean;
   pageSize?: number;
   defaultCurrentTabbable?: number;
-  onFocusMove(idx: number): void;
+  onFocusMove: (idx: number) => void;
 }): [React.HTMLProps<T>, number] {
   const rootNode = useRef<T | null>(null);
   const [tabIndex, setTabIndex] = useState<0 | -1>(0);

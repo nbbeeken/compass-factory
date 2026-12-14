@@ -21,7 +21,7 @@ const getHiddenOnNarrowStyles = (narrowBreakpoint: string) =>
 
 export type DropdownMenuButtonProps<Action extends string> = {
   actions: MenuAction<Action>[];
-  onAction(actionName: Action, actionPayload?: unknown): void;
+  onAction: (actionName: Action, actionPayload?: unknown) => void;
   renderMode?: RenderMode;
   iconSize?: ItemActionButtonSize;
   isVisible?: boolean;

@@ -50,7 +50,7 @@ export type EditorProps = {
   autoFocus?: boolean;
   value: string;
   valid: boolean;
-  onChange(newValue: string): void;
-  onBlur(): void;
+  onChange: (newValue: string) => void;
+  onBlur: () => void;
   type: keyof TypeCastMap;
 } & EditorInputProps;

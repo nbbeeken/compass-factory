@@ -498,7 +498,7 @@ export const HadronElement: React.FunctionComponent<{
   editingEnabled: boolean;
   onEditStart?: (id: string, field: 'key' | 'value' | 'type') => void;
   lineNumberSize: number;
-  onAddElement(el: HadronElementType): void;
+  onAddElement: (el: HadronElementType) => void;
   extraGutterWidth?: number;
   onUpdateQuery?: (field: string, value: unknown) => void;
   query?: Record<string, unknown>;
@@ -540,10 +540,7 @@ export const HadronElement: React.FunctionComponent<{
   // TODO: COMPASS-9541 Improve the functionality when checking for nested objects.
   const isFieldInQuery = useCallback(
     (field: string, fieldValue: unknown): boolean => {
-      return hasDistinctValue(
-        query?.[field] as Record<string, unknown>,
-        fieldValue
-      );
+      return hasDistinctValue(query?.[field], fieldValue);
     },
     [query]
   );
