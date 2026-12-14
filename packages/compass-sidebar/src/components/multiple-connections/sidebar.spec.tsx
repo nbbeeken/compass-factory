@@ -99,7 +99,7 @@ describe('Multiple Connections Sidebar Component', function () {
           },
         ],
       },
-    ] as any,
+    ],
   });
 
   const { renderWithConnections } = createPluginTestHelpers(
@@ -1148,9 +1148,8 @@ describe('Multiple Connections Sidebar Component', function () {
       );
       userEvent.click(screen.getByText('Rename folder'));
 
-      const input = (await screen.findByLabelText(
-        'Folder name'
-      )) as HTMLInputElement;
+      const input =
+        await screen.findByLabelText<HTMLInputElement>('Folder name');
       expect(input.value).to.equal('Work');
 
       userEvent.clear(input);
