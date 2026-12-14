@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
+import { toError } from '@mongodb-js/compass-events';
 import { EJSON } from 'bson';
 import yaml from 'js-yaml';
 import type { Options as YargsOptions } from 'yargs-parser';
@@ -75,14 +76,14 @@ async function loadGlobalPreferences(
     } else {
       config = yaml.load(file);
     }
-  } catch (error: any) {
+  } catch (error) {
     log.error(
       mongoLogId(1_001_000_155),
       'preferences',
       'Invalid global configuration file',
       {
         filename,
-        error: error?.message,
+        error: toError(error).message,
       }
     );
   }
