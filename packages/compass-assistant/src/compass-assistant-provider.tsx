@@ -1014,7 +1014,7 @@ export function createDefaultChat({
                 // constructor doesn't allow us to change it after initial call.
                 // Instead we're going to update it every time the fetch call
                 // happens
-                String(url).replace(
+                (url instanceof Request ? url.url : url.toString()).replace(
                   initialBaseUrl,
                   atlasService.assistantApiEndpoint()
                 ),
