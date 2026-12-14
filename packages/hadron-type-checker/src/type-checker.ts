@@ -29,8 +29,8 @@ import {
 } from 'bson';
 
 export { bsonType, type BSONTypeTag };
-export function getBsonType(value: any): BSONTypeTag | undefined {
-  return value?.[bsonType];
+export function getBsonType(value: unknown): BSONTypeTag | undefined {
+  return (value as { [bsonType]?: BSONTypeTag } | null | undefined)?.[bsonType];
 }
 export function isBsonValue(value: unknown): value is BSONValue {
   return getBsonType(value) !== undefined;
