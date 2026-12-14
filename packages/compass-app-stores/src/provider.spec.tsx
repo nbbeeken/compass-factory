@@ -33,7 +33,7 @@ describe('NamespaceProvider', function () {
 
   it('should immediately render content if database exists', async function () {
     const instanceManager = new TestMongoDBInstanceManager({
-      databases: [{ _id: 'foo' }] as any,
+      databases: [{ _id: 'foo' }],
     });
     await renderWithActiveConnection(
       <PreferencesProvider value={preferences}>
@@ -47,7 +47,7 @@ describe('NamespaceProvider', function () {
 
   it('should immediately render content if collection exists', async function () {
     const instanceManager = new TestMongoDBInstanceManager({
-      databases: [{ _id: 'foo', collections: [{ _id: 'foo.bar' }] }] as any,
+      databases: [{ _id: 'foo', collections: [{ _id: 'foo.bar' }] }],
     });
     await renderWithActiveConnection(
       <PreferencesProvider value={preferences}>
@@ -100,7 +100,7 @@ describe('NamespaceProvider', function () {
   it("should call onNamespaceFallbackSelect with database namespace if collection doesn't exist but database does", async function () {
     const onNamespaceFallbackSelect = sandbox.spy();
     const instanceManager = new TestMongoDBInstanceManager({
-      databases: [{ _id: 'foo' }] as any,
+      databases: [{ _id: 'foo' }],
     });
     await renderWithActiveConnection(
       <PreferencesProvider value={preferences}>
