@@ -1,12 +1,27 @@
+import type {
+  MongoClient as MongoClientClass,
+  MongoClientOptions,
+} from 'mongodb';
+
 export function hookLogger() {
   /* no-op */
 }
+type DevtoolsOnlyOptionName =
+  | 'proxy'
+  | 'applyProxyToOIDC'
+  | 'productDocsLink'
+  | 'productName'
+  | 'oidc'
+  | 'parentState'
+  | 'parentHandle';
+
 export async function connectMongoClient(
   url: string,
-  options: any,
-  logger: any,
-  MongoClient: any
-): Promise<any> {
+  options: MongoClientOptions &
+    Partial<Record<DevtoolsOnlyOptionName, unknown>>,
+  logger: unknown,
+  MongoClient: typeof MongoClientClass
+) {
   // Remove options not understood by the plain Node.js driver
   delete options.proxy;
   delete options.applyProxyToOIDC;
