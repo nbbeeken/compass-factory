@@ -63,6 +63,7 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
+    "@mongodb-js/compass-events": "^0.2.0",
     "debug": "^4.3.4",
     "electron": "^45.6.0",
     "is-electron-renderer": "^2.0.1"

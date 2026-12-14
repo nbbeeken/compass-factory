@@ -50,7 +50,7 @@ export function respondTo(
       }
       event.sender.send(responseChannel, result);
     };
-    const reject = (err: any) => {
+    const reject = (err: unknown) => {
       debug(`responding with error for ${methodName}`, err);
       if (event.sender.isDestroyed()) {
         return debug('browserWindow went away.  nothing to send response to.');

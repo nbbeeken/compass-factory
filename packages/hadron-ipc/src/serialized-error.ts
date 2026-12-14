@@ -1,4 +1,5 @@
 import v8 from 'node:v8';
+import { toError } from '@mongodb-js/compass-events';
 
 type SerializedError = { $$error: Error & { statusCode?: number } };
 
@@ -24,16 +25,20 @@ function pickSerializeableProperties(o: any) {
 // We are serializing errors to get a better error shape on the other end, ipc
 // will only preserve message from the original error. See
 // https://github.com/electron/electron/issues/24427
-export function serializeErrorForIpc(err: any): SerializedError {
+export function serializeErrorForIpc(err: unknown): SerializedError {
+  const error = toError(err);
+  // toError wraps non-Error objects (moving them under `cause`), but their own
+  // properties (e.g. `code`) should still end up on the deserialized error
+  const source = typeof err === 'object' && err !== null ? err : error;
   return {
     $$error: {
       // We serialize all the own properties as properties for the Error and then
       // cherry-pick name, message and stack, since those are properties that we
       // want to have even if they are not own props.
-      ...pickSerializeableProperties(err),
-      name: err.name,
-      message: err.message,
-      stack: err.stack,
+      ...pickSerializeableProperties(source),
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
     },
   };
 }
