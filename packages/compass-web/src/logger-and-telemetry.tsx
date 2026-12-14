@@ -12,6 +12,7 @@ import type { PreferencesAccess } from '@mongodb-js/compass-preferences-model';
 /** @public */
 export type TrackFunction = (
   event: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API; narrowing would break embedders' callback signatures
   properties: Record<string, any>
 ) => void;
 
@@ -23,6 +24,7 @@ export type LogMessage = {
   c: string;
   ctx: string;
   msg: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API; narrowing would break embedders reading attr fields
   attr?: any;
 };
 
@@ -30,6 +32,7 @@ export type LogMessage = {
 export type LogFunction = (message: LogMessage) => void;
 
 /** @public */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API; narrowing would break embedders' callback signatures
 export type DebugFunction = (...args: any[]) => void;
 
 type Debugger = Logger['debug'];
@@ -39,7 +42,7 @@ function createCompassWebDebugger(
   callbackRef: { current: { onDebug?: DebugFunction } } = { current: {} }
 ): Debugger {
   return Object.assign(
-    (...args: any[]) => {
+    (...args: unknown[]) => {
       callbackRef.current.onDebug?.(namespace, ...args);
     },
     {
@@ -47,7 +50,7 @@ function createCompassWebDebugger(
       color: '',
       diff: -1,
       enabled: true,
-      log: (...args: any[]) => {
+      log: (...args: unknown[]) => {
         callbackRef.current.onDebug?.(namespace, ...args);
       },
       destroy: () => {
@@ -115,7 +118,7 @@ export class CompassWebLogger implements Logger {
 
   /** Writes a line another logger formatted, e.g. one from a utility */
   writeLine = (line: string): void => {
-    const parsedLine = JSON.parse(line);
+    const parsedLine = JSON.parse(line) as LogMessage;
     compassWebLoggingAndTrackingEvents.logging?.push(parsedLine);
     this.callbackRef.current.onLog?.(parsedLine);
   };
@@ -144,7 +147,7 @@ export function useCompassWebLoggerAndTelemetry({
   const telemetry = useInitialValue<TelemetryServiceOptions>({
     sendTrack: (
       event: string,
-      properties: Record<string, any> | undefined = {}
+      properties: Record<string, unknown> | undefined = {}
     ) => {
       compassWebLoggingAndTrackingEvents.tracking?.push({ event, properties });
       void callbackRef.current.onTrack?.(event, properties);
