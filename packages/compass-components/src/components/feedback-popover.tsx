@@ -60,7 +60,7 @@ export const FeedbackPopover = ({
     return () => {
       document.removeEventListener('mousedown', listener);
     };
-  }, [feedbackPopoverId, open, setOpen, refEl]);
+  }, [feedbackPopoverId, open, setOpen, refEl, onSubmitFeedback]);
 
   const onTextAreaKeyDown = useCallback(
     (evt: React.KeyboardEvent<HTMLTextAreaElement>) => {
