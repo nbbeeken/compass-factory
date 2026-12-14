@@ -133,7 +133,9 @@ export const useOpenConnectionImportExportModal = (
       } else if (action === 'export-saved-connections') {
         service.getHandlers().openConnectionExportModal(trackingProps);
       } else {
-        throw new Error(`Unidentified action ${action} passed to handler`);
+        throw new Error(
+          `Unidentified action ${String(action)} passed to handler`
+        );
       }
     },
   };
