@@ -59,7 +59,15 @@ export function respondTo(
     };
 
     debug(`calling ${methodName} handler with args`, args);
-    const res = handler?.(event, ...args);
+    let res: unknown;
+    try {
+      res = handler?.(event, ...args);
+    } catch (err) {
+      // Handlers throw when the renderer sends unexpected arguments; report it
+      // back to the caller instead of crashing the main process
+      reject(err);
+      return;
+    }
     if (isPromiseLike(res)) {
       res.then(resolve, reject);
     } else if (res instanceof Error) {
