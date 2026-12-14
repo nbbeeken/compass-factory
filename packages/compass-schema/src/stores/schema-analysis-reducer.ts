@@ -1,4 +1,5 @@
 import type { Schema } from '@mongodb-js/mongodb-schema';
+import { toError } from '@mongodb-js/compass-events';
 import { isInternalFieldPath } from '@mongodb-js/hadron-document';
 import type { Action, Reducer } from 'redux';
 import type { AggregateOptions, MongoError } from 'mongodb';
@@ -348,9 +349,7 @@ export const startAnalysis = (): SchemaThunkAction<
         driverOptions,
         logger
       );
-      if (abortSignal?.aborted) {
-        throw new Error(abortSignal?.reason || new Error('Operation aborted'));
-      }
+      abortSignal.throwIfAborted();
 
       schemaAccessorRef.current = schemaAccessor;
       let schema: Schema | null = null;
@@ -382,16 +381,17 @@ export const startAnalysis = (): SchemaThunkAction<
       );
 
       geoLayersRef.current = {};
-    } catch (err: any) {
+    } catch (err) {
+      const error = toError(err);
       if (abortSignal?.aborted) {
         dispatch({
           type: SchemaAnalysisActions.analysisFailed,
-          error: err as Error,
+          error,
         });
         return;
       }
 
-      const errorDetails = getErrorDetails(err as Error);
+      const errorDetails = getErrorDetails(error);
       const analysisTime = Date.now() - analysisStartTime;
       track(
         'Schema Analysis Failed',
@@ -407,12 +407,12 @@ export const startAnalysis = (): SchemaThunkAction<
         'Schema analysis',
         'Error sampling schema',
         {
-          error: err.stack,
+          error: error.stack,
         }
       );
       dispatch({
         type: SchemaAnalysisActions.analysisFailed,
-        error: err as Error,
+        error,
       });
     } finally {
       analysisAbortControllerRef.current = undefined;
