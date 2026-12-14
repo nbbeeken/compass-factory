@@ -1,8 +1,11 @@
 import { getBsonType } from '@mongodb-js/hadron-type-checker';
 
-import type { Double, Int32, ObjectId } from 'bson';
+import type { Decimal128, Double, Int32, Long, ObjectId } from 'bson';
 
-export const bsonEqual = (value: any, other: any): boolean | undefined => {
+export const bsonEqual = (
+  value: unknown,
+  other: unknown
+): boolean | undefined => {
   const bsontype = getBsonType(value);
   const otherBsontype = getBsonType(other);
 
@@ -15,11 +18,14 @@ export const bsonEqual = (value: any, other: any): boolean | undefined => {
   }
 
   if (bsontype === 'ObjectId') {
-    return (value as ObjectId).equals(other);
+    return (value as ObjectId).equals(other as ObjectId);
   }
 
   if (['Decimal128', 'Long'].includes(bsontype)) {
-    return value.toString() === other.toString();
+    return (
+      (value as Decimal128 | Long).toString() ===
+      (other as Decimal128 | Long).toString()
+    );
   }
 
   if (['Int32', 'Double'].includes(bsontype)) {

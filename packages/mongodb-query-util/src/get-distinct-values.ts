@@ -6,7 +6,7 @@ import { isPlainObject, has } from 'lodash';
  * @param  {Any}  field   the right-hand side of a document field
  * @return {Boolean}      array of values for this field
  */
-export const getDistinctValues = (field?: any) => {
+export const getDistinctValues = (field?: unknown): unknown[] => {
   // field not present, return empty array
   if (field === undefined) {
     return [];
@@ -14,7 +14,7 @@ export const getDistinctValues = (field?: any) => {
   // field is object, could be a $in clause or a primitive value
   if (isPlainObject(field)) {
     if (has(field, '$in')) {
-      return field.$in;
+      return (field as { $in: unknown[] }).$in;
     }
   }
   // it is not a $in operator, return single value as array

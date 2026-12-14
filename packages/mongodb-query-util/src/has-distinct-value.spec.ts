@@ -26,7 +26,7 @@ describe('#hasDistinctValue', function () {
 
   context('when the field has no $in clause', function () {
     it('returns the isequal comparison', function () {
-      expect(hasDistinctValue('test' as any, 'test')).to.equal(true);
+      expect(hasDistinctValue('test', 'test')).to.equal(true);
     });
   });
 });
