@@ -11,6 +11,7 @@ import { ToolsConnectionManager } from './tools-connection-manager';
 describe('ToolsConnectionManager', function () {
   let sandbox: Sinon.SinonSandbox;
   let logger: LoggerBase;
+  let loggerError: Sinon.SinonStub;
   let getTelemetryAnonymousId: Sinon.SinonStub;
   let getMaxTimeMS: Sinon.SinonStub;
   let connectionManager: ToolsConnectionManager;
@@ -26,10 +27,11 @@ describe('ToolsConnectionManager', function () {
 
   beforeEach(function () {
     sandbox = Sinon.createSandbox();
+    loggerError = sandbox.stub();
     logger = {
       info: sandbox.stub(),
       warning: sandbox.stub(),
-      error: sandbox.stub(),
+      error: loggerError,
       debug: sandbox.stub(),
     } as unknown as LoggerBase;
     getTelemetryAnonymousId = sandbox.stub().returns('test-anonymous-id');
@@ -119,7 +121,7 @@ describe('ToolsConnectionManager', function () {
 
       const result = await connectionManager.disconnect();
 
-      expect(logger.error).to.have.been.calledWith(
+      expect(loggerError).to.have.been.calledWith(
         Sinon.match({
           id: mongoLogId(1_001_000_411),
           context: 'compass-tools-connection-manager',
@@ -200,7 +202,7 @@ describe('ToolsConnectionManager', function () {
 
       await connectionManager.connectToCompassConnection(mockConnectionParams);
 
-      expect(logger.error).to.have.been.calledWith(
+      expect(loggerError).to.have.been.calledWith(
         Sinon.match({
           id: mongoLogId(1_001_000_412),
           message: Sinon.match(/Error connecting to Compass connection/),
