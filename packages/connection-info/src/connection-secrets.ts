@@ -183,7 +183,7 @@ export function extractSecrets(connectionInfo: Readonly<ConnectionInfo>): {
 
 function omitPropertiesWhoseValuesAreEmptyObjects<T extends Document>(obj: T) {
   return Object.fromEntries(
-    Object.entries(obj).filter(
+    Object.entries<unknown>(obj).filter(
       ([, value]) => Object.keys(value ?? {}).length > 0
     )
   ) as { [k in keyof T]: Exclude<T[k], Record<string, never>> };
