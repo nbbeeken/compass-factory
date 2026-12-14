@@ -63,7 +63,8 @@ export function areFakerArgsValid(
       typeof arg.json === 'string'
     ) {
       try {
-        const parsedJson = JSON.parse(arg.json);
+        // Element types are checked by the recursive call below.
+        const parsedJson = JSON.parse(arg.json) as Record<string, FakerArg>;
         if (!areFakerArgsValid(Object.values(parsedJson), depth + 1)) {
           return false;
         }
@@ -107,7 +108,7 @@ export function isValidFakerMethod(
     canInvokeFakerMethod(fakerModule, methodName)
   ) {
     const callableFakerMethod = (
-      fakerModule as Record<string, (...args: any[]) => any>
+      fakerModule as Record<string, (...args: readonly unknown[]) => unknown>
     )[methodName];
     return tryInvokeFakerMethod(
       callableFakerMethod,
@@ -194,7 +195,7 @@ function tryInvokeFakerMethod(
  * [ { a: 1 }, { b: 2 } ]
  */
 function prepareFakerArgs(args: FakerArg[]) {
-  return args.map((arg) => {
+  return args.map((arg): unknown => {
     if (typeof arg === 'object' && arg !== null && 'json' in arg) {
       return JSON.parse(arg.json);
     }
