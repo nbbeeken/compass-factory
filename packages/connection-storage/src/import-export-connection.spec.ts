@@ -181,6 +181,34 @@ describe('Connection serialization', function () {
     }
   });
 
+  it('reject files whose connections are not a list', async function () {
+    const err = await deserializeConnections(
+      '{"type":"Compass Connections","version":1,"connections":{}}'
+    ).catch((e: unknown) => e);
+    expect(err)
+      .to.be.instanceOf(Error)
+      .with.property(
+        'message',
+        'Input is in unrecognized format (expected a list of connections)'
+      );
+  });
+
+  it('reject files with an invalid connection entry', async function () {
+    const err = await deserializeConnections(
+      EJSON.stringify({
+        type: 'Compass Connections',
+        version: 1,
+        connections: [CONNECTIONS[0], { id: 'id2', connectionOptions: null }],
+      })
+    ).catch((e: unknown) => e);
+    expect(err)
+      .to.be.instanceOf(Error)
+      .with.property(
+        'message',
+        'Input contains an invalid connection at index 1'
+      );
+  });
+
   it('rejects files with secrets when password is missing', async function () {
     const serializedConnections = await serializeConnections(CONNECTIONS, {
       passphrase: 'p4ssw0rd',
