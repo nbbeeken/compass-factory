@@ -36,9 +36,9 @@ type CollectionsListProps = {
   collectionsLoadingError?: string | null;
   isRefreshing: boolean;
   isEditable: boolean;
-  onDeleteCollectionClick(connectionId: string, ns: string): void;
-  onCreateCollectionClick(connectionId: string, dbName: string): void;
-  onRefreshClick(): void;
+  onDeleteCollectionClick: (connectionId: string, ns: string) => void;
+  onCreateCollectionClick: (connectionId: string, dbName: string) => void;
+  onRefreshClick: () => void;
 };
 
 const Collections: React.FunctionComponent<CollectionsListProps> = ({
