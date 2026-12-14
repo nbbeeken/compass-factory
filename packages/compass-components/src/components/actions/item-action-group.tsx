@@ -32,13 +32,13 @@ const nestedMenuStyles = css({
 
 export type ItemActionGroupProps<Action extends string> = {
   actions: (GroupedItemAction<Action> | ItemSeparator)[];
-  onAction(actionName: Action, actionPayload?: unknown): void;
+  onAction: (actionName: Action, actionPayload?: unknown) => void;
   isVisible?: boolean;
   /**
    * Called to signal to the parent if the component wants to prevent becoming hidden.
    * Note: In the current implementation, this is called when a menu is opened.
    */
-  setHidable?(hidable: boolean): void;
+  setHidable?: (hidable: boolean) => void;
   className?: string;
   iconClassName?: string;
   iconStyle?: React.CSSProperties;
