@@ -78,18 +78,18 @@ type CompassWorkspacesProps = {
   databaseInfo: Record<string, DatabaseTabInfo>;
   openOnEmptyWorkspace?: OpenWorkspaceOptions | null;
 
-  onSelectTab(at: number): void;
-  onSelectNextTab(): void;
-  onSelectPrevTab(): void;
-  onMoveTab(from: number, to: number): void;
-  onCreateTab(defaultTab?: OpenWorkspaceOptions | null): void;
-  onDuplicateTab(at: number): void;
-  onCloseTab(at: number): void;
-  onCloseAllOtherTabs(at: number): void;
-  onNamespaceNotFound(
+  onSelectTab: (at: number) => void;
+  onSelectNextTab: () => void;
+  onSelectPrevTab: () => void;
+  onMoveTab: (from: number, to: number) => void;
+  onCreateTab: (defaultTab?: OpenWorkspaceOptions | null) => void;
+  onDuplicateTab: (at: number) => void;
+  onCloseTab: (at: number) => void;
+  onCloseAllOtherTabs: (at: number) => void;
+  onNamespaceNotFound: (
     tab: Extract<WorkspaceTab, { namespace: string }>,
     fallbackNamespace: string | null
-  ): void;
+  ) => void;
 };
 
 const CompassWorkspaces: React.FunctionComponent<CompassWorkspacesProps> = ({
