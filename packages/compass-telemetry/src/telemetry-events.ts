@@ -2024,7 +2024,10 @@ type AtlasConnectionErrorTroubleshootingFailedEvent = CommonEvent<{
   name: 'Atlas Connection Troubleshooting Failed';
   payload: {
     error_name: string;
-    error_code: string;
+    /**
+     * The `code` of the error, if it has a string or numeric one.
+     */
+    error_code?: string | number;
   };
 }>;
 
