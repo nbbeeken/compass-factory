@@ -2,12 +2,15 @@ import type { Stage } from '@mongodb-js/explain-plan-helper';
 import { ExplainPlan } from '@mongodb-js/explain-plan-helper';
 import { omit } from 'lodash';
 
-export type ExplainStageHighlights = Record<string, any>;
-export type ExplainStageDetails = Record<string, any>;
+export type ExplainStageHighlights = Record<
+  string,
+  string | number | boolean | undefined
+>;
+export type ExplainStageDetails = Record<string, unknown>;
 export type ExplainTreeNodeData = {
   id: string;
-  name: string;
-  nReturned: number;
+  name?: string;
+  nReturned?: number;
   /* Amount of time spent on this stage */
   curStageExecTimeMS: number;
   /* Execution time spent on all the input stages of this stage, this is the
@@ -69,24 +72,28 @@ const parseExplainTree = (
     ]),
     children: parsedChildren,
   };
-  return { ...stage, highlights: extractHighlights(stage) };
+  return { ...stage, highlights: extractHighlights(stage.name, node) };
 };
 
-const extractHighlights = (stage: Omit<ExplainTreeNodeData, 'highlights'>) => {
-  switch (stage.name) {
+const extractHighlights = (
+  name: string | undefined,
+  node: Stage
+): ExplainStageHighlights => {
+  switch (name) {
     case 'IXSCAN':
     case 'EXPRESS_IXSCAN':
       return {
-        'Index Name': stage.details?.indexName,
-        'Multi Key Index': stage.details?.isMultiKey,
+        'Index Name': node.indexName,
+        'Multi Key Index': node.isMultiKey,
       };
     case 'PROJECTION':
       return {
-        'Transform by': JSON.stringify(stage.details?.transformBy),
+        'Transform by': JSON.stringify(node.transformBy),
       };
     case 'COLLSCAN':
       return {
-        'Documents Examined': stage.details?.docsExamined,
+        'Documents Examined':
+          typeof node.docsExamined === 'number' ? node.docsExamined : undefined,
       };
     default:
       return {};

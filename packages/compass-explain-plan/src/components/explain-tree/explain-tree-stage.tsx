@@ -16,11 +16,12 @@ import {
 import { CodemirrorMultilineEditor } from '@mongodb-js/compass-editor';
 
 import { Clock } from './clock';
+import type { ExplainStageHighlights } from './explain-tree-data';
 
 interface ExplainTreeStageProps {
-  name: string;
-  nReturned: number;
-  highlights: Record<string, string | boolean>;
+  name?: string;
+  nReturned?: number;
+  highlights: ExplainStageHighlights;
   curStageExecTimeMS: number;
   prevStageExecTimeMS: number;
   totalExecTimeMS: number;
@@ -37,7 +38,7 @@ interface ShardViewProps {
 interface StageViewProps {
   name: string;
   nReturned: number;
-  highlights: Record<string, string | boolean>;
+  highlights: ExplainStageHighlights;
   curStageExecTimeMS: number;
   prevStageExecTimeMS: number;
   totalExecTimeMS: number;
@@ -250,7 +251,7 @@ const ShardView: React.FunctionComponent<ShardViewProps> = (props) => {
 };
 
 const Highlight: React.FunctionComponent<{
-  value: string;
+  value: string | number | undefined;
   field: string;
 }> = ({ field, value }) => {
   if (typeof value === 'undefined') {
@@ -259,13 +260,13 @@ const Highlight: React.FunctionComponent<{
   return (
     <li className={overflowTextStyles}>
       <span>{field}: </span>
-      <strong title={value}>{value}</strong>
+      <strong title={String(value)}>{value}</strong>
     </li>
   );
 };
 
 const Highlights: React.FunctionComponent<{
-  highlights: Record<string, boolean | string>;
+  highlights: ExplainStageHighlights;
 }> = ({ highlights }) => {
   return (
     <ul>
