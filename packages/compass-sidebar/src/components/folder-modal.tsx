@@ -82,15 +82,15 @@ export type FolderModalProps = {
   initialName?: string;
   /** Names that would clash with the new one; exclude the folder being renamed. */
   existingNames: string[];
-  onSubmit(name: string): void | Promise<void>;
-  onClose(): void;
+  onSubmit: (name: string) => void | Promise<void>;
+  onClose: () => void;
   connectionsStep?: {
     folderName: string;
     submitLabel?: string;
     cancelLabel?: string;
     connections: FolderModalConnection[];
     initialSelectedIds?: string[];
-    onSubmit(connectionIds: string[]): void;
+    onSubmit: (connectionIds: string[]) => void;
   };
 };
 

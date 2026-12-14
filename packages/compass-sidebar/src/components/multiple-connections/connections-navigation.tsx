@@ -167,45 +167,45 @@ type ConnectionsNavigationComponentProps = {
   connectionsWithStatus: ReturnType<typeof useConnectionsWithStatus>;
   activeWorkspace: WorkspaceTab | null;
   filter: ConnectionsFilter;
-  onFilterChange(
+  onFilterChange: (
     updater: (filter: ConnectionsFilter) => ConnectionsFilter
-  ): void;
-  onConnect(info: ConnectionInfo): void;
-  onConnectInNewWindow(info: ConnectionInfo): void;
-  onNewConnection(): void;
-  onEditConnection(info: ConnectionInfo): void;
-  onRemoveConnection(info: ConnectionInfo): void;
-  onDuplicateConnection(info: ConnectionInfo): void;
-  onCopyConnectionString(info: ConnectionInfo): void;
-  onToggleFavoriteConnectionInfo(info: ConnectionInfo): void;
-  onOpenCsfleModal(connectionId: string): void;
-  onOpenNonGenuineMongoDBModal(connectionId: string): void;
-  onOpenConnectionInfo(id: string): void;
-  onDisconnect(id: string): void;
+  ) => void;
+  onConnect: (info: ConnectionInfo) => void;
+  onConnectInNewWindow: (info: ConnectionInfo) => void;
+  onNewConnection: () => void;
+  onEditConnection: (info: ConnectionInfo) => void;
+  onRemoveConnection: (info: ConnectionInfo) => void;
+  onDuplicateConnection: (info: ConnectionInfo) => void;
+  onCopyConnectionString: (info: ConnectionInfo) => void;
+  onToggleFavoriteConnectionInfo: (info: ConnectionInfo) => void;
+  onOpenCsfleModal: (connectionId: string) => void;
+  onOpenNonGenuineMongoDBModal: (connectionId: string) => void;
+  onOpenConnectionInfo: (id: string) => void;
+  onDisconnect: (id: string) => void;
   onOpenConnectViaModal?: (
     atlasMetadata: ConnectionInfo['atlasMetadata']
   ) => void;
-  onCreateFolder(
+  onCreateFolder: (
     name: string,
     source: Parameters<ConnectionActions['createFolder']>[1]
-  ): Promise<{ id: string; name: string } | undefined>;
-  onRenameFolder(folderId: string, name: string): Promise<unknown>;
-  onSetFolderColor(
+  ) => Promise<{ id: string; name: string } | undefined>;
+  onRenameFolder: (folderId: string, name: string) => Promise<unknown>;
+  onSetFolderColor: (
     folderId: string,
     color: string | undefined,
     applyToConnections: boolean
-  ): Promise<unknown>;
-  onDeleteFolder(folderId: string): Promise<unknown>;
-  onMoveConnectionsToFolder(
+  ) => Promise<unknown>;
+  onDeleteFolder: (folderId: string) => Promise<unknown>;
+  onMoveConnectionsToFolder: (
     connectionIds: string[],
     folderId: string | null,
     source: Parameters<ConnectionActions['moveConnectionsToFolder']>[2]
-  ): Promise<{ movedIds: string[] }>;
-  onMoveConnectionsToNewFolder(
+  ) => Promise<{ movedIds: string[] }>;
+  onMoveConnectionsToNewFolder: (
     connectionIds: string[],
     name: string,
     source: Parameters<ConnectionActions['moveConnectionsToNewFolder']>[2]
-  ): Promise<unknown>;
+  ) => Promise<unknown>;
 };
 
 type MapStateProps = {
@@ -215,14 +215,14 @@ type MapStateProps = {
 };
 
 type MapDispatchProps = {
-  fetchAllCollections(): void;
-  onDatabaseExpand(connectionId: string, dbId: string): void;
-  onRefreshDatabases(connectionId: string): void;
-  onNamespaceAction(
+  fetchAllCollections: () => void;
+  onDatabaseExpand: (connectionId: string, dbId: string) => void;
+  onRefreshDatabases: (connectionId: string) => void;
+  onNamespaceAction: (
     connectionId: string,
     namespace: string,
     action: Actions
-  ): void;
+  ) => void;
 };
 
 type ConnectionsNavigationProps = ConnectionsNavigationComponentProps &
@@ -1137,7 +1137,7 @@ const onNamespaceAction = (
   action: Actions
 ): SidebarThunkAction<void> => {
   return (_dispatch, getState, { globalAppRegistry }) => {
-    const emit = (action: string, ...rest: any[]) => {
+    const emit = (action: string, ...rest: unknown[]) => {
       globalAppRegistry.emit(action, ...rest);
     };
     const ns = toNS(namespace);
