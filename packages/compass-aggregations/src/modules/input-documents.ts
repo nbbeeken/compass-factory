@@ -129,7 +129,7 @@ export const refreshInputDocuments = (): PipelineBuilderThunkAction<
         exampleDocumentsPipeline,
         aggregateOptions
       );
-      const hadronDocs = docs.map((doc: any) => new HadronDocument(doc));
+      const hadronDocs = docs.map((doc) => new HadronDocument(doc));
       dispatch(updateInputDocuments(hadronDocs, null));
     } catch (error) {
       dispatch(updateInputDocuments([], error as Error));

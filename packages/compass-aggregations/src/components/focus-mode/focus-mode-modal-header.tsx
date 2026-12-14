@@ -358,7 +358,6 @@ export const FocusModeModalHeader: React.FunctionComponent<
                 >
                   Add stage
                 </Button>
-                {children}
               </div>
             );
           }}

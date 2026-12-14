@@ -42,7 +42,6 @@ export const OptionMenu = ({
             >
               <Icon glyph="Ellipsis" size="small"></Icon>
             </IconButton>
-            {children}
           </>
         );
       }}

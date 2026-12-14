@@ -38,7 +38,7 @@ const getSchemaForObject = (
   seen.add(document);
 
   for (const key in document) {
-    const value = document[key];
+    const value: unknown = document[key];
 
     schema.push({
       name: key,
@@ -65,7 +65,7 @@ const getSchemaForObject = (
 };
 
 const getSchemaForArray = (
-  records: Document[],
+  records: unknown[],
   seen = new WeakSet()
 ): DocumentSchema => {
   const schema: DocumentSchema = [];

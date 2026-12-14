@@ -5,6 +5,7 @@ import {
 } from '@mongodb-js/compass-components';
 import type { SavedPipeline } from '@mongodb-js/my-queries-storage';
 import type { AnyAction } from 'redux';
+import { isAction } from '../utils/is-action';
 import { createId } from './id';
 import {
   getPipelineFromBuilderState,
@@ -50,22 +51,17 @@ const doRestoreSavedPipeline = (state: SavedPipelineState) => {
   return { ...state, isListVisible: false };
 };
 
-const MAPPINGS: {
-  [Type in SavedPipelineAction['type']]: (
-    state: SavedPipelineState,
-    action: SavedPipelineAction & { type: Type }
-  ) => SavedPipelineState;
-} = {
-  [SAVED_PIPELINE_ADD]: addSavedPipeline,
-  [RESTORE_PIPELINE]: doRestoreSavedPipeline,
-};
-
 export default function reducer(
   state: SavedPipelineState = INITIAL_STATE,
   action: AnyAction
 ) {
-  const fn = MAPPINGS[action.type as SavedPipelineAction['type']];
-  return fn ? fn(state, action as any) : state;
+  if (isAction<SavedPipelineAddAction>(action, SAVED_PIPELINE_ADD)) {
+    return addSavedPipeline(state, action);
+  }
+  if (isAction<RestorePipelineAction>(action, RESTORE_PIPELINE)) {
+    return doRestoreSavedPipeline(state);
+  }
+  return state;
 }
 
 export const savedPipelineAdd = (
