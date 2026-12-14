@@ -148,9 +148,18 @@ export function getDestinationNamespaceFromStage(
   return null;
 }
 
+type MergeStageValue =
+  | string
+  | {
+      into?: string | { db?: string; coll?: string; atlas?: unknown };
+    };
+
+type OutStageValue =
+  string | { db?: string; coll?: string; s3?: unknown; atlas?: unknown };
+
 function getDestinationNamespaceFromMergeStage(
   namespace: string,
-  stageValue: any
+  stageValue: MergeStageValue
 ) {
   const { database } = toNS(namespace);
 
@@ -178,7 +187,7 @@ function getDestinationNamespaceFromMergeStage(
 
 function getDestinationNamespaceFromOutStage(
   namespace: string,
-  stageValue: any
+  stageValue: OutStageValue
 ) {
   const { database } = toNS(namespace);
 

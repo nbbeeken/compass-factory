@@ -37,7 +37,7 @@ export type CreateViewThunkAction<
 
 type OpenCreateViewEventParams = {
   source: string;
-  pipeline: any[];
+  pipeline: unknown[];
   duplicate?: boolean;
 };
 
