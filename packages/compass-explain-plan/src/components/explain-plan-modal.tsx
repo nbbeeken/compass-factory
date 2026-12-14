@@ -31,7 +31,7 @@ export type ExplainPlanModalProps = Partial<
   >
 > &
   Pick<CollectionTabPluginMetadata, 'namespace' | 'isDataLake'> & {
-    onModalClose(): void;
+    onModalClose: () => void;
   };
 
 const explainPlanModalContentStyles = css({

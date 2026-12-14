@@ -37,7 +37,7 @@ export const ZoomControl: React.FunctionComponent<{
   value: number;
   step?: number;
   minValue?: number;
-  onZoomChange(newVal: number): void;
+  onZoomChange: (newVal: number) => void;
 }> = ({
   value,
   step = DEFAULT_ZOOM_STEP,
