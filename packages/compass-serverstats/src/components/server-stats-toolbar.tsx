@@ -62,13 +62,13 @@ function ServerStatsToolbar({ eventDispatcher }: ServerStatsToolbarProps) {
   const darkMode = useDarkMode();
 
   const [time, setTime] = useState('00:00:00');
-  const [isPaused, setPaused] = useState((ServerStatsStore as any).isPaused);
+  const [isPaused, setPaused] = useState(ServerStatsStore.isPaused);
 
   useEffect(() => {
     eventDispatcher.on('newXValue', (xDate) => {
       // When the cursor position results in a new time on the graphs, by user
       // scrubbing or live viewing, we receive a new time to display.
-      setTime((d3 as any).time.format.utc('%X')(xDate) as string);
+      setTime(d3.time.format.utc('%X')(xDate));
     });
   }, [eventDispatcher]);
 

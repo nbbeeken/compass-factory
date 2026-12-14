@@ -7,14 +7,20 @@ const errorContainerStyles = css({
   position: 'relative',
 });
 
+type DBError = {
+  ops: string;
+  errorMsg: string;
+  type: string;
+};
+
 /**
  * Represents the component that renders DB Errors.
  */
 function DBErrorComponent({ store }: { store: Store }) {
-  const [data, setData] = useState<unknown[]>([]);
+  const [data, setData] = useState<DBError[]>([]);
 
   const onRefresh = useCallback(
-    (data: unknown[]) => {
+    (data: DBError[]) => {
       setData(data);
     },
     [setData]
@@ -23,7 +29,7 @@ function DBErrorComponent({ store }: { store: Store }) {
   const errors = useMemo(() => {
     return !data || data.length < 1
       ? []
-      : (data as any[]).map((row) => {
+      : data.map((row) => {
           return `Command "${row.ops}" returned error "${row.errorMsg}"`;
         });
   }, [data]);
