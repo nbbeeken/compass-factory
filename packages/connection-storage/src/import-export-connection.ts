@@ -149,6 +149,38 @@ class CompassImportError extends Error {
   }
 }
 
+type ImportedConnectionEntry = ConnectionInfo & { connectionSecrets?: string };
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+// Checks only what this module and its callers rely on (id, connectionOptions,
+// connectionSecrets); connectionOptions content is filtered by
+// pickConfigurableConnectionOptions afterwards.
+function assertImportedEntries(
+  entries: unknown
+): asserts entries is ImportedConnectionEntry[] {
+  if (!Array.isArray(entries)) {
+    throw new CompassImportError(
+      'Input is in unrecognized format (expected a list of connections)'
+    );
+  }
+  for (const [index, entry] of entries.entries()) {
+    if (
+      !isObject(entry) ||
+      typeof entry.id !== 'string' ||
+      !isObject(entry.connectionOptions) ||
+      (entry.connectionSecrets !== undefined &&
+        typeof entry.connectionSecrets !== 'string')
+    ) {
+      throw new CompassImportError(
+        `Input contains an invalid connection at index ${index}`
+      );
+    }
+  }
+}
+
 export async function deserializeConnections(
   connectionList: string,
   options: Omit<ImportConnectionOptions, 'filterConnectionIds'> = {}
@@ -176,26 +208,29 @@ export async function deserializeConnections(
       );
     }
 
+    const entries: unknown = parsed.connections;
+    assertImportedEntries(entries);
+
     log.info(
       mongoLogId(1_001_000_152),
       'Connection Import',
       'Reading import file',
       {
         hasPassphrase: !!passphrase,
-        count: parsed.connections.length,
+        count: entries.length,
       }
     );
     if (trackingProps !== undefined) {
       track('Connection Imported', {
         ...trackingProps,
-        count: parsed.connections.length,
+        count: entries.length,
       });
     }
 
     let decrypter: Decrypter;
     connections = await Promise.all(
-      (parsed.connections as any[]).map(async (originalEntry) => {
-        const { connectionSecrets, ...entry } = originalEntry ?? {};
+      entries.map(async (originalEntry) => {
+        const { connectionSecrets, ...entry } = originalEntry;
         let connectionInfo: ConnectionInfo = entry;
         if (connectionSecrets) {
           if (!passphrase) {
