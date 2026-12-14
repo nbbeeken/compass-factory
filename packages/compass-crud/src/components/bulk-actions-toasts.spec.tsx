@@ -95,7 +95,11 @@ describe('Bulk Action Toasts', function () {
       ];
 
       for (const useCase of USE_CASES) {
-        it(`${useCase.modal.name} shows the text '${useCase.expected}' when affected document/s is/are '${useCase.affected}'`, async function () {
+        it(`${useCase.modal.name} shows the text '${[useCase.expected]
+          .flat()
+          .join(
+            ', '
+          )}' when affected document/s is/are '${useCase.affected}'`, async function () {
           useCase.modal({
             affectedDocuments: useCase.affected,
             error: useCase.error as Error,
@@ -207,7 +211,11 @@ describe('Bulk Action Toasts', function () {
       ];
 
       for (const useCase of USE_CASES) {
-        it(`${useCase.modal.name} shows the text '${useCase.expected}' when ${useCase.affected} document/s affected`, async function () {
+        it(`${useCase.modal.name} shows the text '${[useCase.expected]
+          .flat()
+          .join(
+            ', '
+          )}' when ${useCase.affected} document/s affected`, async function () {
           useCase.modal({
             affectedDocuments: useCase.affected,
             error: useCase.error as Error,

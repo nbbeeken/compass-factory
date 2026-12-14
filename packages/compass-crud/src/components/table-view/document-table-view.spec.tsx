@@ -67,12 +67,12 @@ describe('<DocumentTableView />', function () {
         // - the 'name' column should have the configured width
         // - the '_id' column should not share that explicit width (keeps default)
         await waitFor(() => {
-          const nameHeader = document.querySelector(
+          const nameHeader = document.querySelector<HTMLElement>(
             '.ag-header-cell[col-id="name"]'
-          ) as HTMLElement | null;
-          const idHeader = document.querySelector(
+          );
+          const idHeader = document.querySelector<HTMLElement>(
             '.ag-header-cell[col-id="_id"]'
-          ) as HTMLElement | null;
+          );
           expect(nameHeader, 'name column header should exist').to.exist;
           expect(idHeader, '_id column header should exist').to.exist;
           expect(nameHeader?.style.width).to.equal('1337px');
