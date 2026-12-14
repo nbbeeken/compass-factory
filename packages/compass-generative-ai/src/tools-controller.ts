@@ -2,7 +2,7 @@ import { tool, jsonSchema } from 'ai';
 import type { ToolSet } from 'ai';
 import type { Logger } from '@mongodb-js/compass-logging';
 import z from 'zod/v4';
-import { openUtilityPort } from '@mongodb-js/compass-events';
+import { openUtilityPort, toError } from '@mongodb-js/compass-events';
 import type { AtlasAdminApiService } from '@mongodb-js/atlas-admin-api/provider';
 import type { PreferencesAccess } from '@mongodb-js/compass-preferences-model';
 import { getAtlasConfigForPreset } from '@mongodb-js/atlas-service/provider';
@@ -264,12 +264,12 @@ export class ToolsController {
         'ToolsController',
         'Assistant tools utility process client started successfully'
       );
-    } catch (error: any) {
+    } catch (error) {
       this.logger.log.error(
         this.logger.mongoLogId(1_001_000_404),
         'ToolsController',
         'Error when attempting to start MCP server',
-        { error: error.message }
+        { error: toError(error).message }
       );
       this.portClient?.close();
       this.portClient = null;
@@ -298,12 +298,12 @@ export class ToolsController {
         'ToolsController',
         'MCP server stopped successfully'
       );
-    } catch (error: any) {
+    } catch (error) {
       this.logger.log.error(
         this.logger.mongoLogId(1_001_000_408),
         'ToolsController',
         'Error when attempting to close the MCP server',
-        { error: error.message }
+        { error: toError(error).message }
       );
     } finally {
       client.close();

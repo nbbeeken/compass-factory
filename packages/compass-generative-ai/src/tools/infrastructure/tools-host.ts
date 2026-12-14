@@ -1,4 +1,5 @@
 import type { Logger } from '@mongodb-js/compass-logging';
+import { toError } from '@mongodb-js/compass-events';
 import { z } from 'zod/v4';
 import {
   CompositeLogger,
@@ -244,12 +245,12 @@ export class ToolsHost {
           await this.connectionManager.connectToCompassConnection(
             connectParams
           );
-        } catch (error: any) {
+        } catch (error) {
           this.logger.log.error(
             this.logger.mongoLogId(1_001_000_455),
             'ToolsHost',
             'Error when attempting to connect to Compass connection before executing tool',
-            { error: error.message }
+            { error: toError(error).message }
           );
           throw error;
         }
@@ -285,12 +286,12 @@ export class ToolsHost {
     try {
       await this.connectionManager.disconnect();
       await this.closeServer();
-    } catch (error: any) {
+    } catch (error) {
       this.logger.log.error(
         this.logger.mongoLogId(1_001_000_446),
         'ToolsHost',
         'Error when attempting to stop the MCP server',
-        { error: error.message }
+        { error: toError(error).message }
       );
     }
   }

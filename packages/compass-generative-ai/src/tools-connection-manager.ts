@@ -12,6 +12,7 @@ import {
 import type { ServiceProvider } from '@mongosh/service-provider-core';
 import { isAtlas, isAtlasStream } from '@mongodb-js/mongodb-build-info';
 import type { Logger } from '@mongodb-js/compass-logging';
+import { toError } from '@mongodb-js/compass-events';
 import ConnectionString from 'mongodb-connection-string-url';
 
 export interface ToolsConnectParams {
@@ -76,14 +77,13 @@ To connect, choose a connection from Compass's connection sidebar - https://www.
     try {
       await this.activeConnection?.provider?.close();
     } catch (error) {
+      const err = toError(error);
       this.logger.error({
         id: this.mongoLogId(1_001_000_411),
         context: 'compass-tools-connection-manager',
-        message: `Error disconnecting from Compass connection - ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        message: `Error disconnecting from Compass connection - ${err.message}`,
         attributes: {
-          error: (error as any).stack,
+          error: err.stack ?? err.message,
         },
       });
     }
@@ -145,19 +145,18 @@ To connect, choose a connection from Compass's connection sidebar - https://www.
         new ConnectionStateConnected({ serviceProvider })
       );
     } catch (error) {
+      const err = toError(error);
       this.logger.error({
         id: this.mongoLogId(1_001_000_412),
         context: 'compass-tools-connection-manager',
-        message: `Error connecting to Compass connection - ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        message: `Error connecting to Compass connection - ${err.message}`,
         attributes: {
-          error: (error as any).stack,
+          error: err.stack ?? err.message,
         },
       });
       return void this.changeState('connection-error', {
         tag: 'errored',
-        errorReason: error instanceof Error ? error.message : String(error),
+        errorReason: err.message,
       });
     }
   }
