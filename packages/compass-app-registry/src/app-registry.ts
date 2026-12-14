@@ -6,16 +6,16 @@ import type { ReactReduxContext } from 'react-redux';
 // type can derive it automatically based on the passed activate function. This
 // is helpful when using useActivate hook to get the stricter type of returned
 // activate store elsewhere in the code
-export type Store = any;
+export type Store = unknown;
 
 // This is basically what createActions will return, this doesn't exactly match
 // reflux.Actions type
-export type RefluxActions = Record<string, any>;
+export type RefluxActions = Record<string, unknown>;
 
 export function isReduxStore(store: Store): store is ReduxStore {
   return (
-    store &&
     typeof store === 'object' &&
+    store !== null &&
     Object.prototype.hasOwnProperty.call(store, 'dispatch')
   );
 }
@@ -96,7 +96,10 @@ export class AppRegistry {
    *
    * @returns {AppRegistry} The chainable app registry.
    */
-  addListener(eventName: string, listener: (...args: any[]) => void): this {
+  addListener<Args extends unknown[]>(
+    eventName: string,
+    listener: (...args: Args) => void
+  ): this {
     return this.on(eventName, listener);
   }
 
@@ -108,7 +111,7 @@ export class AppRegistry {
    *
    * @returns {Boolean} If the event had listeners.
    */
-  emit(eventName: string, ...args: any[]): boolean {
+  emit(eventName: string, ...args: unknown[]): boolean {
     return this._emitter.emit(eventName, ...args);
   }
 
@@ -139,7 +142,7 @@ export class AppRegistry {
    *
    * @returns {Array} The listeners for the event.
    */
-  listeners(eventName: string): ((...args: any[]) => void)[] {
+  listeners(eventName: string): ((...args: unknown[]) => void)[] {
     return this._emitter.listeners(eventName);
   }
 
@@ -151,7 +154,10 @@ export class AppRegistry {
    *
    * @returns {AppRegistry} The chainable app registry.
    */
-  on(eventName: string, listener: (...args: any[]) => void): this {
+  on<Args extends unknown[]>(
+    eventName: string,
+    listener: (...args: Args) => void
+  ): this {
     this._emitter.on(eventName, listener);
     return this;
   }
@@ -165,7 +171,10 @@ export class AppRegistry {
    *
    * @returns {AppRegistry} The chainable app registry.
    */
-  once(eventName: string, listener: (...args: any[]) => void): this {
+  once<Args extends unknown[]>(
+    eventName: string,
+    listener: (...args: Args) => void
+  ): this {
     this._emitter.once(eventName, listener);
     return this;
   }
@@ -178,7 +187,10 @@ export class AppRegistry {
    *
    * @returns {AppRegistry} The chainable app registry.
    */
-  removeListener(eventName: string, listener: (...args: any[]) => void): this {
+  removeListener<Args extends unknown[]>(
+    eventName: string,
+    listener: (...args: Args) => void
+  ): this {
     this._emitter.removeListener(eventName, listener);
     return this;
   }
