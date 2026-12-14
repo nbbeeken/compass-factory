@@ -88,6 +88,6 @@ function InsertCSFLEWarningBanner({
   }
 }
 
-(InsertCSFLEWarningBanner as any).displayName = 'InsertCSFLEWarningBanner';
+InsertCSFLEWarningBanner.displayName = 'InsertCSFLEWarningBanner';
 
 export default InsertCSFLEWarningBanner;
