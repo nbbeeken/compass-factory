@@ -32,11 +32,11 @@ const avg = (size: number, count: number) => {
   return size / count;
 };
 
-const isNumber = (val: any): val is number => {
-  return typeof val === 'number' && !isNaN(val);
+const isNumber = (val: unknown): val is number => {
+  return typeof val === 'number' && !Number.isNaN(val);
 };
 
-const format = (value: any, formatType: 'number' | 'bytes' = 'number') => {
+const format = (value: unknown, formatType: 'number' | 'bytes' = 'number') => {
   if (!isNumber(value)) {
     return INVALID;
   }
