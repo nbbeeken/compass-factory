@@ -2,15 +2,87 @@ import {
   curryRight,
   every,
   forOwn,
-  get,
   isEqualWith,
   isPlainObject,
   map,
   some,
   uniq,
 } from 'lodash';
+import { Decimal128, Double, Int32, Long, ObjectId } from 'bson';
 
 import { bsonEqual } from './bson-equal';
+
+type Comparable = {
+  // MongoDB comparison operators only match values of the same type bracket:
+  // https://www.mongodb.com/docs/manual/reference/bson-type-comparison-order/
+  bracket: 'number' | 'date' | 'objectId';
+  value: number | bigint;
+};
+
+/**
+ * Converts a range value or bound to a primitive with the same ordering, so
+ * that relational operators compare values instead of their string forms.
+ * Returns undefined for values without a numeric order.
+ */
+function toComparable(value: unknown): Comparable | undefined {
+  if (typeof value === 'number') {
+    return { bracket: 'number', value };
+  }
+  if (value instanceof Date) {
+    return { bracket: 'date', value: value.getTime() };
+  }
+  if (value instanceof Int32 || value instanceof Double) {
+    return { bracket: 'number', value: value.valueOf() };
+  }
+  if (value instanceof Long) {
+    return { bracket: 'number', value: value.toBigInt() };
+  }
+  if (value instanceof Decimal128) {
+    // Decimal128 has no numeric accessor, its string form is a valid JS number
+    return { bracket: 'number', value: Number(value.toString()) };
+  }
+  if (value instanceof ObjectId) {
+    // ObjectIds sort by their bytes, starting with the creation timestamp
+    return { bracket: 'objectId', value: BigInt(`0x${value.toHexString()}`) };
+  }
+  return undefined;
+}
+
+/**
+ * Returns the sign of a - b, or undefined when MongoDB would not match the
+ * pair with a comparison operator (different type brackets, NaN, or a type
+ * that has no order here, like strings).
+ */
+function compare(a: unknown, b: unknown): number | undefined {
+  const x = toComparable(a);
+  const y = toComparable(b);
+  if (
+    !x ||
+    !y ||
+    x.bracket !== y.bracket ||
+    Number.isNaN(x.value) ||
+    Number.isNaN(y.value)
+  ) {
+    return undefined;
+  }
+  if (x.value < y.value) {
+    return -1;
+  }
+  return x.value > y.value ? 1 : 0;
+}
+
+function satisfies(
+  a: unknown,
+  b: unknown,
+  test: (sign: number) => boolean
+): boolean {
+  const sign = compare(a, b);
+  return sign !== undefined && test(sign);
+}
+
+function isOperatorObject(value: unknown): value is Record<string, unknown> {
+  return isPlainObject(value);
+}
 
 /**
  * returns whether a value is fully or partially covered by a range,
@@ -35,38 +107,38 @@ import { bsonEqual } from './bson-equal';
  * @return {String}                'yes', 'partial', 'no'
  */
 export const inValueRange = (
-  field: any,
-  d: { value: any; dx?: number; bson?: any }
+  field: unknown,
+  d: { value: unknown; dx?: number; bson?: unknown }
 ) => {
   const compOperators: Readonly<
-    Record<string, (a: number, b: number) => boolean>
+    Record<string, (a: unknown, b: unknown) => boolean>
   > = {
-    $gte: function (a: number, b: number) {
-      return a >= b;
+    $gte: function (a, b) {
+      return satisfies(a, b, (sign) => sign >= 0);
     },
-    $gt: function (a: number, b: number) {
-      return a > b;
+    $gt: function (a, b) {
+      return satisfies(a, b, (sign) => sign > 0);
     },
-    $lte: function (a: number, b: number) {
-      return a <= b;
+    $lte: function (a, b) {
+      return satisfies(a, b, (sign) => sign <= 0);
     },
-    $lt: function (a: number, b: number) {
-      return a < b;
+    $lt: function (a, b) {
+      return satisfies(a, b, (sign) => sign < 0);
     },
-    $exists: function (a: any, b: any) {
-      return a || b;
+    $exists: function (a, b) {
+      return Boolean(a || b);
     },
-    $eq: function (a: any, b: any) {
+    $eq: function (a, b) {
       return a === b;
     },
   };
 
-  const conditions: any[] | null | undefined = [];
-  const edgeCase = [];
+  const conditions: ((bound: unknown) => boolean)[] = [];
+  const edgeCase: unknown[] = [];
 
-  if (!isPlainObject(field)) {
+  if (!isOperatorObject(field)) {
     // add an equality condition
-    conditions.push(function (a: any) {
+    conditions.push(function (a) {
       return isEqualWith(a, field, bsonEqual);
     });
     edgeCase.push(field);
@@ -76,26 +148,29 @@ export const inValueRange = (
       if (comparator) {
         // add comparison condition(s), right-curried with the value of the query
         conditions.push(curryRight(comparator)(value));
-        edgeCase.push(value);
+        // $exists takes a boolean, not a value that can bound a range
+        if (key !== '$exists') {
+          edgeCase.push(value);
+        }
       }
     });
   }
-  const dx = get(d, 'dx', null);
+  const dx = d.dx ?? null;
 
   // extract bound(s): if a dx value is set, create a 2-element array of
   // upper and lower bound. otherwise create a single value array of the
   // original bson type (if available) or the extracted value.
-
-  // NOTE: this package is a copy of https://github.com/mongodb-js/mongodb-query-util/tree/main.
-  // Once we converted the code to typescript, eslint started to complain about the fact
-  // that the sum is not happening always between numbers.
-  // From tests, it seems expected for d.value to also be a BSON type, and the sum
-  // here may not make sense.
-  // Potentially there could be bugs deriving from it, but tests are passing and
-  // is not easy to tell what is the original intent here, so we suppress the eslint warning.
-  //
-  // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-  const bounds = dx ? uniq([d.value, d.value + dx]) : [d.bson || d.value];
+  let bounds: unknown[];
+  const lower = dx ? toComparable(d.value) : undefined;
+  if (dx && (lower?.bracket === 'number' || lower?.bracket === 'date')) {
+    const { bracket } = lower;
+    const start = Number(lower.value);
+    bounds = uniq([start, start + dx]).map((bound) =>
+      bracket === 'date' ? new Date(bound) : bound
+    );
+  } else {
+    bounds = [d.bson || d.value];
+  }
 
   /*
    * Logic to determine if the query covers the value (or value range)
@@ -114,8 +189,11 @@ export const inValueRange = (
     // adjust the upper bound slightly as it represents an exclusive bound
     // getting this perfectly right would require a lot more code to check for
     // all 4 edge cases.
-    if (i > 0) {
+    if (i > 0 && typeof bound === 'number') {
       bound -= 0.00001 * Math.abs(bound) + 0.00001;
+    } else if (i > 0 && bound instanceof Date) {
+      const time = bound.getTime();
+      bound = new Date(time - (0.00001 * Math.abs(time) + 0.00001));
     }
     return every(
       map(conditions, function (cond) {
@@ -132,8 +210,12 @@ export const inValueRange = (
   }
   // check for edge case where range wraps around query on both ends
   if (
+    edgeCase.length > 0 &&
     every(edgeCase, function (val) {
-      return val > bounds[0] && val < bounds[bounds.length - 1];
+      return (
+        satisfies(val, bounds[0], (sign) => sign > 0) &&
+        satisfies(val, bounds[bounds.length - 1], (sign) => sign < 0)
+      );
     })
   ) {
     return 'partial';
