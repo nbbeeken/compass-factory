@@ -186,9 +186,12 @@ async function main(): Promise<void> {
           importExportOptions
         );
       }
-    } catch (err: any) {
+    } catch (err) {
       // eslint-disable-next-line no-console
-      console.error('Failed to perform operation', err?.message ?? err);
+      console.error(
+        'Failed to perform operation',
+        err instanceof Error ? err.message : err
+      );
       exitCode = 1;
     } finally {
       await CompassApplication.runExitHandlers();

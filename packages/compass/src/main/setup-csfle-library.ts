@@ -27,7 +27,7 @@ export async function setupCSFLELibrary(): Promise<void> {
     // in order for webpack to process them properly
     try {
       const candidate = processPath(
-        require('../deps/csfle/bin/mongo_crypt_v1.dll')
+        require('../deps/csfle/bin/mongo_crypt_v1.dll') as string
       );
       await fs.access(candidate);
       cryptSharedLibPath = candidate;
@@ -36,7 +36,7 @@ export async function setupCSFLELibrary(): Promise<void> {
     }
     try {
       const candidate = processPath(
-        require('../deps/csfle/lib/mongo_crypt_v1.so')
+        require('../deps/csfle/lib/mongo_crypt_v1.so') as string
       );
       await fs.access(candidate);
       cryptSharedLibPath = candidate;
@@ -45,7 +45,7 @@ export async function setupCSFLELibrary(): Promise<void> {
     }
     try {
       const candidate = processPath(
-        require('../deps/csfle/lib/mongo_crypt_v1.dylib')
+        require('../deps/csfle/lib/mongo_crypt_v1.dylib') as string
       );
       await fs.access(candidate);
       cryptSharedLibPath = candidate;

@@ -338,7 +338,7 @@ class CompassApplication {
     });
 
     ipcMain?.handle('coverage', () => {
-      return (global as any).__coverage__;
+      return (globalThis as { __coverage__?: unknown }).__coverage__;
     });
 
     ipcMain?.handle('compass:appName', () => {
@@ -480,7 +480,8 @@ class CompassApplication {
   ): typeof CompassApplication;
   static on(
     event: string,
-    handler: (...args: any[]) => void
+    handler:
+      ((bw: BrowserWindow) => void) | ((state: AutoUpdateManagerState) => void)
   ): typeof CompassApplication {
     this.emitter.on(event, handler);
     return this;
