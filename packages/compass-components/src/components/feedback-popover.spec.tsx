@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { expect } from 'chai';
+import Sinon from 'sinon';
 import {
   render,
   screen,
   cleanup,
   userEvent,
+  waitFor,
 } from '@mongodb-js/testing-library-compass';
 
 import { FeedbackPopover } from './feedback-popover';
@@ -106,5 +108,35 @@ describe('FeedbackPopover', function () {
     await new Promise((resolve) => setTimeout(resolve, 3));
 
     expect(feedbackText).to.equal('');
+  });
+
+  it('calls the latest onSubmitFeedback when the popover is closed by clicking outside', async function () {
+    const buttonRef = React.createRef<HTMLButtonElement>();
+    const initialOnSubmit = Sinon.spy();
+    const latestOnSubmit = Sinon.spy();
+    const setOpen = Sinon.spy();
+    const renderPopover = (onSubmitFeedback: (text: string) => void) => (
+      <div data-testid="outside-modal-area">
+        <button ref={buttonRef}>Feedback Button</button>
+        <FeedbackPopover
+          label="test"
+          placeholder=""
+          refEl={buttonRef}
+          open
+          setOpen={setOpen}
+          onSubmitFeedback={onSubmitFeedback}
+        />
+      </div>
+    );
+    const { rerender } = render(renderPopover(initialOnSubmit));
+    rerender(renderPopover(latestOnSubmit));
+    expect(screen.getByTestId('feedback-popover-textarea')).to.be.visible;
+
+    userEvent.click(screen.getByTestId('outside-modal-area'));
+
+    await waitFor(() => {
+      expect(latestOnSubmit).to.have.been.calledOnceWith('');
+    });
+    expect(initialOnSubmit).to.not.have.been.called;
   });
 });
