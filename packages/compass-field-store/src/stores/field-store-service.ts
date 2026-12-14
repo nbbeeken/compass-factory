@@ -14,7 +14,7 @@ export type SchemaFields = Readonly<Record<string, SchemaFieldSubset>>;
 export type FieldStoreService = {
   updateFieldsFromDocuments(
     ns: string,
-    documents: Record<string, any>[]
+    documents: Record<string, unknown>[]
   ): Promise<void>;
   updateFieldsFromSchema(ns: string, schema: Schema): void;
   /**
@@ -33,7 +33,7 @@ function createFieldStoreService(
   return {
     async updateFieldsFromDocuments(
       ns: string,
-      documents: Record<string, any>[]
+      documents: Record<string, unknown>[]
     ) {
       await dispatch(
         documentsUpdated(connectionInfoRef.current.id, ns, documents)
