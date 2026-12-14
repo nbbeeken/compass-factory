@@ -77,7 +77,7 @@ class FullWidthCellRenderer extends React.Component<
     let check: BSONObject = doc;
     if (this.props.context.path.length) {
       for (let i = 0; i < this.props.context.path.length; i++) {
-        check = (check as any)[this.props.context.path[i]];
+        check = check[this.props.context.path[i]] as BSONObject;
       }
     }
     this.props.replaceDoc(

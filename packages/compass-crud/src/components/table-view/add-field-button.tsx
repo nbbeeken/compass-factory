@@ -58,8 +58,6 @@ class AddFieldButton extends React.Component<
   AddFieldButtonProps,
   AddFieldButtonState
 > {
-  empty?: boolean;
-
   /**
    * Instantiate the add field button component.
    *
@@ -68,10 +66,6 @@ class AddFieldButton extends React.Component<
   constructor(props: AddFieldButtonProps) {
     super(props);
     this.state = { menu: false };
-
-    if (props.value === undefined) {
-      this.empty = true;
-    }
   }
 
   handleAddFieldClick() {
@@ -90,7 +84,7 @@ class AddFieldButton extends React.Component<
     const isArray = !parent.isRoot() && parent.currentType === 'Array';
     let newElement: Element;
 
-    if (!this.empty) {
+    if (this.props.value) {
       /* Set key to $new even though for arrays, it will be a index */
       newElement = parent.insertAfter(this.props.value, '$new', '')!;
     } else {
@@ -122,18 +116,18 @@ class AddFieldButton extends React.Component<
    * When clicking on an expandable element to append a child.
    */
   handleAddChildClick() {
-    const newElement = this.props.value.insertEnd('$new', '');
+    const { value } = this.props;
+    if (!value) {
+      return;
+    }
+    const newElement = value.insertEnd('$new', '');
 
     const edit = {
       colId: newElement.currentKey,
       rowIndex: this.props.node.childIndex,
     };
 
-    this.props.drillDown(
-      this.props.node.data.hadronDocument,
-      this.props.value,
-      edit
-    );
+    this.props.drillDown(this.props.node.data.hadronDocument, value, edit);
   }
 
   /**
@@ -142,7 +136,7 @@ class AddFieldButton extends React.Component<
    * @returns {Boolean} If the element is an object.
    */
   isElementObject() {
-    return !this.empty && this.props.value.currentType === 'Object';
+    return this.props.value?.currentType === 'Object';
   }
 
   /**
@@ -151,7 +145,7 @@ class AddFieldButton extends React.Component<
    * @returns {Boolean} If the element is an array.
    */
   isElementArray() {
-    return !this.empty && this.props.value.currentType === 'Array';
+    return this.props.value?.currentType === 'Array';
   }
 
   /**
@@ -175,7 +169,7 @@ class AddFieldButton extends React.Component<
    * @returns {React.Component} The component.
    */
   renderArrayItem() {
-    if (this.isElementArray() && this.props.value.isValueEditable()) {
+    if (this.isElementArray() && this.props.value?.isValueEditable()) {
       return this.renderMenuItem(
         ADD_CHILD_ICON,
         ARRAY_TEXT,
@@ -206,15 +200,11 @@ class AddFieldButton extends React.Component<
    * @returns {React.Component} The value component.
    */
   renderValue() {
-    if (this.empty) {
+    const { value } = this.props;
+    if (!value) {
       return null;
     }
-    return (
-      <BSONValue
-        type={this.props.value.currentType}
-        value={this.props.value.currentValue}
-      />
-    );
+    return <BSONValue type={value.currentType} value={value.currentValue} />;
   }
 
   /**
@@ -225,7 +215,8 @@ class AddFieldButton extends React.Component<
    * @returns {String} The field name or value if an array element.
    */
   renderIdentifier() {
-    if (this.empty) {
+    const { value } = this.props;
+    if (!value) {
       return this.props.column.getColDef().headerName;
     }
     // this case is already handled in renderDefaultItem()
@@ -233,9 +224,9 @@ class AddFieldButton extends React.Component<
       this.isParentArray() &&
       (this.isElementObject() || this.isElementArray())
     ) {
-      return this.props.value.currentType;
+      return value.currentType;
     }
-    return this.props.value.currentKey || this.renderValue();
+    return value.currentKey || this.renderValue();
   }
 
   /**
@@ -271,7 +262,7 @@ class AddFieldButton extends React.Component<
    * @returns {React.Component} The component.
    */
   renderObjectItem() {
-    if (this.isElementObject() && this.props.value.isValueEditable()) {
+    if (this.isElementObject() && this.props.value?.isValueEditable()) {
       return this.renderMenuItem(
         ADD_CHILD_ICON,
         OBJECT_TEXT,
@@ -302,7 +293,7 @@ class AddFieldButton extends React.Component<
    * @returns {React.Component} The component.
    */
   render() {
-    if (this.empty && this.isParentArray()) {
+    if (!this.props.value && this.isParentArray()) {
       return null;
     }
 

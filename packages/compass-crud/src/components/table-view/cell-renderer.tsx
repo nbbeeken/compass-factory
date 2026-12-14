@@ -15,6 +15,7 @@ import type { ICellRenderer, ICellRendererParams } from 'ag-grid-community';
 import type { GridActions, TableHeaderType } from '../../stores/grid-store';
 import type { CrudActions } from '../../stores/crud-store';
 import type { GridContext } from './document-table-view';
+import type { DocumentTableRowNode } from './cell-editor';
 
 /**
  * The BEM base style name for the cell.
@@ -81,7 +82,12 @@ const decrypdedIconStyles = css({
   display: 'flex',
 });
 
-export type CellRendererProps = Omit<ICellRendererParams, 'context'> & {
+export type CellRendererProps = Omit<
+  ICellRendererParams,
+  'value' | 'node' | 'context'
+> & {
+  value: Element | undefined;
+  node: DocumentTableRowNode;
   context: GridContext;
   parentType?: TableHeaderType;
   elementAdded: GridActions['elementAdded'];
@@ -110,7 +116,8 @@ class CellRenderer
 
     this.isEmpty = props.value === undefined || props.value === null;
     this.isDeleted = false;
-    this.element = props.value;
+    // Only read when !isEmpty
+    this.element = props.value as Element;
 
     /* Can't get the editable() function from here, so have to reevaluate */
     this.editable = true;
@@ -130,7 +137,7 @@ class CellRenderer
         this.editable = false;
       } else if (parent.currentType === 'Array') {
         let maxKey = 0;
-        if (parent.elements.lastElement) {
+        if (parent.elements?.lastElement) {
           maxKey = +parent.elements.lastElement.currentKey + 1;
         }
         if (+colId > maxKey) {
@@ -178,7 +185,7 @@ class CellRenderer
 
   handleUndo = (event: React.MouseEvent) => {
     event.stopPropagation();
-    const oid = this.props.node.data.hadronDocument.getStringId();
+    const oid = this.props.node.data.hadronDocument.getStringId() as string;
     if (this.element.isAdded()) {
       this.isDeleted = true;
       const isArray =
@@ -227,6 +234,8 @@ class CellRenderer
     /* Return internal div because invalid cells should only hightlight text? */
 
     return (
+      // Invalid cells only ever hold leaf values, which stringify well
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string
       <div className={valueClass}>{this.element.currentValue?.toString()}</div>
     );
   }
@@ -249,15 +258,18 @@ class CellRenderer
       className = `${className} ${VALUE_BASE}-${EDITED}`;
     }
 
-    if (this.element.currentType === 'Object') {
+    // Branch on a local copy: narrowing this.element.currentType itself would
+    // make it disagree with the un-narrowed currentValue passed to BSONValue
+    const type = this.element.currentType;
+    if (type === 'Object') {
       element = `{} ${this.getLength() as number} fields`;
-    } else if (this.element.currentType === 'Array') {
+    } else if (type === 'Array') {
       element = `[] ${this.getLength() as number} elements`;
     } else {
       element = (
         <BSONValue
-          type={this.props.value.currentType}
-          value={this.props.value.currentValue}
+          type={this.element.currentType}
+          value={this.element.currentValue}
         />
       );
     }
@@ -265,7 +277,7 @@ class CellRenderer
     return (
       <div className={className}>
         <div className={cellContainerStyle}>
-          {this.props.value.decrypted && (
+          {this.element.decrypted && (
             <span
               data-testid="hadron-document-element-decrypted-icon"
               title="Encrypted Field"
