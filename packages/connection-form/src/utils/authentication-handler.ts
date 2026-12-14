@@ -38,9 +38,9 @@ export function getConnectionUrlWithoutAuth(
   updatedConnectionString.username = '';
 
   updatedSearchParams.delete('authMechanismProperties');
-  // `gssapiServiceName` is a legacy option now set with `authMechanismProperties`.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  updatedSearchParams.delete('gssapiServiceName' as any);
+  // `gssapiServiceName` is a legacy option now set with `authMechanismProperties`,
+  // so it is not part of the typed MongoClientOptions search params.
+  updatedConnectionString.searchParams.delete('gssapiServiceName');
   updatedSearchParams.delete('authSource');
 
   return updatedConnectionString;

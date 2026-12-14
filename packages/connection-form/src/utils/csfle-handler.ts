@@ -133,8 +133,7 @@ export function handleUpdateCsfleKmsParam<T extends KMSProviderType>({
 } {
   connectionOptions = cloneDeep(connectionOptions);
   const autoEncryption = connectionOptions.fleOptions?.autoEncryption ?? {};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const kms: any = {
+  const kms: { [key: string]: unknown } = {
     ...(autoEncryption.kmsProviders?.[action.kmsProviderName] ?? {}),
   };
   if (!action.value) {
@@ -146,7 +145,8 @@ export function handleUpdateCsfleKmsParam<T extends KMSProviderType>({
   if (Object.keys(kms).length === 0) {
     delete kmsProviders[action.kmsProviderName];
   } else {
-    kmsProviders[action.kmsProviderName] = kms;
+    kmsProviders[action.kmsProviderName] =
+      kms as KMSProviders[KMSProviderName<T>];
   }
   return {
     connectionOptions: {
@@ -174,8 +174,7 @@ export function handleUpdateCsfleKmsTlsParam<T extends KMSTLSProviderType>({
 } {
   connectionOptions = cloneDeep(connectionOptions);
   const autoEncryption = connectionOptions.fleOptions?.autoEncryption ?? {};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const tls: any = {
+  const tls: { [key: string]: unknown } = {
     ...(autoEncryption.tlsOptions?.[action.kmsProviderName] ?? {}),
   };
   if (!action.value) {
@@ -271,7 +270,7 @@ export function hasAnyCsfleOption(o: Readonly<AutoEncryptionOptions>): boolean {
       ...Object.values(o.tlsOptions ?? {}),
       ...Object.values(o.kmsProviders ?? {}),
     ]
-      .flatMap((o) => Object.values(o ?? {}))
+      .flatMap((o: object | undefined) => Object.values(o ?? {}))
       .filter(Boolean).length > 0
   );
 }
@@ -341,12 +340,12 @@ export async function adjustCSFLEParams(
   const autoEncryptionOptions = connectionOptions.fleOptions?.autoEncryption;
   if (autoEncryptionOptions?.schemaMap?.['$compass.error'] === null) {
     autoEncryptionOptions.schemaMap = await textToEncryptedFieldConfig(
-      autoEncryptionOptions.schemaMap['$compass.rawText']
+      autoEncryptionOptions.schemaMap['$compass.rawText'] as string
     );
   }
   if (autoEncryptionOptions?.encryptedFieldsMap?.['$compass.error'] === null) {
     autoEncryptionOptions.encryptedFieldsMap = await textToEncryptedFieldConfig(
-      autoEncryptionOptions.encryptedFieldsMap['$compass.rawText']
+      autoEncryptionOptions.encryptedFieldsMap['$compass.rawText'] as string
     );
   }
   return connectionOptions;
@@ -369,7 +368,7 @@ export function handleAddKmsProvider<T extends KMSProviderType>({
 
   const autoEncryption = connectionOptions.fleOptions?.autoEncryption ?? {};
   const kmsProviders = autoEncryption.kmsProviders ?? {};
-  kmsProviders[action.name] = {} as any;
+  kmsProviders[action.name] = {} as KMSProviders[KMSProviderName<T>];
 
   return {
     connectionOptions: {
