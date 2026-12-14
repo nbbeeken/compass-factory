@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import type { Command, KeyBinding } from '@codemirror/view';
+import type { Command, KeyBinding, ViewUpdate } from '@codemirror/view';
 import {
   keymap,
   placeholder as codemirrorPlaceholder,
@@ -121,6 +121,7 @@ const tabKeymap: KeyBinding[] = [
   },
   {
     key: 'Tab',
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- EditorView binds dispatch in its constructor
     run({ state, dispatch }) {
       if (isReadOnly(state)) {
         return false;
@@ -602,7 +603,7 @@ export type Linter = (
 
 type EditorProps = {
   language?: EditorLanguage;
-  onChangeText?: (text: string, event?: any) => void;
+  onChangeText?: (text: string, event?: ViewUpdate) => void;
   onLoad?: (editor: EditorView) => void;
   onFocus?: (event: React.FocusEvent<HTMLDivElement>) => void;
   onBlur?: (editor: React.FocusEvent<HTMLDivElement>) => void;
@@ -671,11 +672,19 @@ async function wait(ms?: number): Promise<void> {
   });
 }
 
+// The view is attached to the container for debugging / e2e tests; `cmView`
+// is the property codemirror itself sets on its own DOM nodes.
+type CodemirrorContainerElement = Element & {
+  _cm?: EditorView;
+  cmView?: { view?: EditorView };
+};
+
 async function waitUntilEditorIsReady(
   editorView: EditorView,
   signal?: AbortSignal
 ): Promise<boolean> {
-  while ((editorView as any).updateState !== 0) {
+  // `updateState` is private in the EditorView typings; 0 means idle
+  while ((editorView as unknown as { updateState: number }).updateState !== 0) {
     if (signal?.aborted) {
       return false;
     }
@@ -1137,7 +1146,7 @@ const BaseEditor = React.forwardRef<EditorRef, EditorProps>(function BaseEditor(
     }));
 
     // For debugging / e2e tests purposes
-    (domNode as any)._cm = editor;
+    (domNode as CodemirrorContainerElement)._cm = editor;
 
     onLoadRef.current(editor);
 
@@ -1167,7 +1176,7 @@ const BaseEditor = React.forwardRef<EditorRef, EditorProps>(function BaseEditor(
     updateEditorContentHeight();
 
     return () => {
-      delete (domNode as any)._cm;
+      delete (domNode as CodemirrorContainerElement)._cm;
       editor.destroy();
     };
   }, [
@@ -1191,6 +1200,12 @@ const BaseEditor = React.forwardRef<EditorRef, EditorProps>(function BaseEditor(
     commandsExtension,
     updateEditorContentHeight,
     customExtensionsCompartment,
+    editableExtension,
+    onBlurRef,
+    onChangeTextRef,
+    onFocusRef,
+    onLoadRef,
+    onPasteRef,
   ]);
 
   useEffect(() => {
@@ -1313,7 +1328,9 @@ const BaseEditor = React.forwardRef<EditorRef, EditorProps>(function BaseEditor(
   );
 });
 
-function isTopNode(node?: any): boolean {
+type SyntaxNode = ReturnType<typeof syntaxTree>['topNode'];
+
+function isTopNode(node?: SyntaxNode | null): boolean {
   return !node
     ? true
     : node.name === 'Array' || node.name === 'Property'
@@ -1556,7 +1573,7 @@ const MultilineEditor = React.forwardRef<EditorRef, MultilineEditorProps>(
           return editorRef.current?.editor ?? null;
         },
       };
-    }, []);
+    }, [onCopyRef]);
 
     const hasCustomActions = customActions && customActions.length > 0;
     const hasActions = copyable || formattable || hasCustomActions;
@@ -1647,7 +1664,8 @@ function getCodemirrorEditorValue(element: Element | string | null): string {
   if (typeof element === 'string') {
     element = document.querySelector<HTMLElement>(`[data-testid="${element}"]`);
   }
-  const editorView = (element as any)?._cm ?? (element as any)?.cmView?.view;
+  const container: CodemirrorContainerElement | null = element;
+  const editorView = container?._cm ?? container?.cmView?.view;
   if (!editorView) {
     throw new Error('Cannot find editor container');
   }
