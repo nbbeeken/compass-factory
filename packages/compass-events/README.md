@@ -7,3 +7,4 @@ Helpers that treat DOM `EventTarget`s (including `AbortSignal` and `MessagePort`
 - `addAbortListener` listens once for `abort` and returns a `Disposable`.
 - `abortable` rejects a promise as soon as an `AbortSignal` aborts.
 - `errorFromEvent` gets the `Error` behind an `error` event.
+- `toError` turns any thrown or rejected value into an `Error`, keeping the original as `cause`.
