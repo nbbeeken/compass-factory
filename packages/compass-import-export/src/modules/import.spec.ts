@@ -109,8 +109,8 @@ describe('import [module]', function () {
 
       expect(mockStore.getState().import.file).to.equal(null);
       expect(mockStore.getState().import.firstErrors).to.have.length(1);
-      expect(mockStore.getState().import.firstErrors[0].message).to.include(
-        'Unable to load the file. Make sure the file is valid CSV or JSON.'
+      expect(mockStore.getState().import.firstErrors[0].message).to.match(
+        /^Unable to load the file\. Make sure the file is valid CSV or JSON\./
       );
     });
 
@@ -121,7 +121,7 @@ describe('import [module]', function () {
 
       expect(mockStore.getState().import.file).to.equal(null);
       expect(mockStore.getState().import.firstErrors).to.have.length(1);
-      expect(mockStore.getState().import.firstErrors[0].message).to.include(
+      expect(mockStore.getState().import.firstErrors[0].message).to.equal(
         'The file changed since it was selected. Select it again.'
       );
     });

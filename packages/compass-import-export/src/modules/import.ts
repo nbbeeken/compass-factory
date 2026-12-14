@@ -794,7 +794,9 @@ export const selectImportFile = (
         }`;
       }
 
-      dispatch(onFileSelectError(new Error(err)));
+      dispatch(
+        onFileSelectError(err instanceof Error ? err : new Error(String(err)))
+      );
     }
   };
 };
