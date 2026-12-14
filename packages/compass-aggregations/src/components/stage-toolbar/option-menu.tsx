@@ -31,12 +31,15 @@ export const OptionMenu = ({
       open={menuOpen}
       setOpen={setMenuOpen}
       data-testid="stage-option-menu-content"
-      trigger={({ onClick, children }: any) => {
+      trigger={({
+        children,
+        ...triggerProps
+      }: React.ComponentPropsWithRef<'button'>) => {
         return (
           <>
             <IconButton
+              {...triggerProps}
               data-testid="stage-option-menu-button"
-              onClick={onClick}
               aria-label="Options"
               title="Options"
             >

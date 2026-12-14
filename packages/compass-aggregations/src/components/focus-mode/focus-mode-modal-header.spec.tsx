@@ -82,6 +82,27 @@ describe('FocusModeModalHeader', function () {
     ).to.equal('true');
   });
 
+  it('return focus to the "Add stage" button when its menu is closed with Escape', async function () {
+    const context = renderFocusModeModalHeader();
+    const trigger = await context.findByTestId('add-stage-menu-button');
+    expect(trigger).to.have.attribute('aria-haspopup', 'true');
+    expect(trigger).to.have.attribute('aria-expanded', 'false');
+
+    userEvent.click(trigger, undefined, { skipPointerEventsCheck: true });
+    expect(await context.findByText('Add stage before')).to.exist;
+    expect(trigger).to.have.attribute('aria-expanded', 'true');
+
+    userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).to.have.attribute('role', 'menuitem');
+
+    userEvent.keyboard('{Escape}');
+    expect(trigger).to.have.attribute('aria-expanded', 'false');
+    expect(document.activeElement).to.have.attribute(
+      'data-testid',
+      'add-stage-menu-button'
+    );
+  });
+
   it('calls onAddStageClick with correct index when "Add stage before" clicked', async function () {
     const onAddStageClick = sandbox.spy();
     const context = renderFocusModeModalHeader({

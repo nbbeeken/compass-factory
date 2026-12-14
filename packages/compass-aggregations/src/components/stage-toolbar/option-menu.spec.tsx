@@ -17,6 +17,34 @@ describe('OptionMenu', function () {
     );
     expect(screen.getByLabelText('Options')).to.exist;
   });
+  it('return focus to the trigger when the menu is closed with Escape', async function () {
+    render(
+      <OptionMenu
+        index={0}
+        onAddStageClick={() => {}}
+        onDeleteStageClick={() => {}}
+        onExpand={() => {}}
+        onCollapse={() => {}}
+      />
+    );
+    const trigger = screen.getByLabelText('Options');
+    expect(trigger).to.have.attribute('aria-haspopup', 'true');
+    expect(trigger).to.have.attribute('aria-expanded', 'false');
+
+    userEvent.click(trigger);
+    expect(await screen.findByText('Add stage after')).to.exist;
+    expect(trigger).to.have.attribute('aria-expanded', 'true');
+
+    userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).to.have.attribute('role', 'menuitem');
+
+    userEvent.keyboard('{Escape}');
+    expect(trigger).to.have.attribute('aria-expanded', 'false');
+    expect(document.activeElement).to.have.attribute(
+      'data-testid',
+      'stage-option-menu-button'
+    );
+  });
   it('opens the menu when clicked', async function () {
     render(
       <OptionMenu
