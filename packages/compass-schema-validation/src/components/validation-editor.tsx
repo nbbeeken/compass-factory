@@ -254,7 +254,9 @@ export const ValidationEditor: React.FunctionComponent<
   const isEmpty = useMemo<boolean>(() => {
     if (!validation.validator || validation.validator.length === 0) return true;
     try {
-      return Object.keys(JSON.parse(validation.validator)).length === 0;
+      return (
+        Object.keys(JSON.parse(validation.validator) as object).length === 0
+      );
     } catch {
       return false;
     }
