@@ -3,13 +3,15 @@ import { EJSON } from 'bson';
 import { getBsonType } from '@mongodb-js/hadron-type-checker';
 import { getValueShape } from './shape-utils';
 
-export function stringifyBSON(value: any) {
-  if (value?.inspect) {
-    return value.inspect();
+export function stringifyBSON(value: unknown): string {
+  const formattable = value as
+    { inspect?: () => string; toISOString?: () => string } | null | undefined;
+  if (formattable?.inspect) {
+    return formattable.inspect();
   }
-  if (value?.toISOString) {
+  if (formattable?.toISOString) {
     try {
-      return value.toISOString();
+      return formattable.toISOString();
     } catch {
       return String(value);
     }
@@ -17,13 +19,13 @@ export function stringifyBSON(value: any) {
   return EJSON.stringify(value);
 }
 
-export function unBSON(value: any): any {
+export function unBSON(value: unknown): unknown {
   const shape = getValueShape(value);
   if (shape === 'array') {
-    return value.map(unBSON);
+    return (value as unknown[]).map(unBSON);
   } else if (shape === 'object') {
-    const mapped: Record<string, any> = Object.create(null);
-    for (const [k, v] of Object.entries(value)) {
+    const mapped: Record<string, unknown> = Object.create(null);
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
       mapped[k] = unBSON(v);
     }
     return mapped;
@@ -31,11 +33,11 @@ export function unBSON(value: any): any {
     return stringifyBSON(value);
   } else if (Object.prototype.toString.call(value) === '[object RegExp]') {
     // make sure these match when diffing
-    return value.toString();
+    return (value as RegExp).toString();
   } else if (Object.prototype.toString.call(value) === '[object Date]') {
     // make sure dates are consistently strings when diffing
     try {
-      return value.toISOString();
+      return (value as Date).toISOString();
     } catch {
       return String(value);
     }
