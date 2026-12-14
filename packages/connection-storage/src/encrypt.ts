@@ -158,8 +158,11 @@ export class Decrypter {
     plaintext.push(cipher.update(ciphertext));
     try {
       plaintext.push(cipher.final());
-    } catch (err: any) {
-      if (err?.message.includes('unable to authenticate data')) {
+    } catch (err) {
+      if (
+        err instanceof Error &&
+        err.message.includes('unable to authenticate data')
+      ) {
         throw new Error(
           'Cannot decrypt due to corrupt data or wrong passphrase'
         );
