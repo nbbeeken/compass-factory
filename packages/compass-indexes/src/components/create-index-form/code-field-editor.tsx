@@ -13,7 +13,7 @@ type CodeFieldEditorProps = {
   name: CodeOptions;
   value: string;
   disabled?: boolean;
-  onChange(name: string, newVal: string): void;
+  onChange: (name: CodeOptions, newVal: string) => void;
   namespace: string;
   serverVersion: string;
 };

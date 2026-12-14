@@ -19,9 +19,9 @@ type CollapsibleInputProps = {
   optional?: boolean;
   units?: string;
   value: string;
-  onChange(name: string, newVal: string): void;
+  onChange: (name: InputOptions, newVal: string) => void;
   enabled: boolean;
-  onToggled(name: string, newVal: boolean): void;
+  onToggled: (name: InputOptions, newVal: boolean) => void;
 };
 
 export const CollapsibleInput: React.FunctionComponent<
