@@ -5,7 +5,7 @@ import { useTelemetry } from '@mongodb-js/compass-telemetry/provider';
 import { useConnectionInfoRef } from '@mongodb-js/compass-connections/provider';
 import Actions from '../actions';
 
-function removeMS(key: string, value: any) {
+function removeMS(key: string, value: unknown) {
   if (key === 'ms_running') {
     return undefined;
   }

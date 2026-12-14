@@ -19,7 +19,9 @@ type Row = {
  * Represents the component that renders the current op information.
  */
 const CurrentOpComponent: React.FunctionComponent<{
-  store: any;
+  store: {
+    listen(callback: (error: Error | null, data: Row[]) => void): () => void;
+  };
   interval: number;
 }> = ({ store, interval }) => {
   const [state, setState] = useState<{
@@ -33,7 +35,7 @@ const CurrentOpComponent: React.FunctionComponent<{
   });
 
   useEffect(() => {
-    return store.listen((error: any, data: any) => {
+    return store.listen((error, data) => {
       setState((prevState) => {
         return { ...prevState, error, data };
       });

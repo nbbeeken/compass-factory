@@ -19,7 +19,9 @@ const WorkspaceTab: WorkspacePlugin<typeof WorkspaceName> = {
   provider: registerCompassPlugin(
     {
       name: WorkspaceName,
-      component: function PerformanceProvider({ children }) {
+      component: function PerformanceProvider({
+        children,
+      }: React.PropsWithChildren) {
         return React.createElement(React.Fragment, null, children);
       },
       activate(
