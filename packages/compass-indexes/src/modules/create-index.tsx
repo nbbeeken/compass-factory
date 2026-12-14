@@ -1,4 +1,5 @@
 import type { Document, CreateIndexesOptions, IndexDirection } from 'mongodb';
+import { toError } from '@mongodb-js/compass-events';
 import { ObjectId } from 'bson';
 import React from 'react';
 import type { Action, Dispatch, Reducer } from 'redux';
@@ -411,7 +412,7 @@ export const createIndexFormSubmitted = (): IndexesThunkAction<
         })
       );
     } catch (e) {
-      fail((e as any).message);
+      fail(toError(e).message);
       return;
     }
 
