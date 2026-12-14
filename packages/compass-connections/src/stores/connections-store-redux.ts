@@ -1,4 +1,5 @@
 import EventEmitter from 'node:events';
+import { toError } from '@mongodb-js/compass-events';
 import type AppRegistry from '@mongodb-js/compass-app-registry';
 import type { Reducer, AnyAction, Action } from 'redux';
 import { createStore, applyMiddleware } from 'redux';
@@ -1400,12 +1401,13 @@ export const loadConnections = (): ConnectionsThunkAction<
       const connections = await connectionStorage.loadAll();
       dispatch({ type: ActionTypes.ConnectionsLoadSuccess, connections });
     } catch (err) {
+      const error = toError(err);
       openToast('failed-to-load-connections', {
         title: 'Failed to load connections',
-        description: (err as Error).message,
+        description: error.message,
         variant: 'warning',
       });
-      dispatch({ type: ActionTypes.ConnectionsLoadError, error: err as any });
+      dispatch({ type: ActionTypes.ConnectionsLoadError, error });
     }
   };
 };
@@ -1431,7 +1433,7 @@ export const refreshConnections = (): ConnectionsThunkAction<
     } catch (err) {
       dispatch({
         type: ActionTypes.ConnectionsRefreshError,
-        error: err as any,
+        error: toError(err),
       });
     }
   };
@@ -1439,13 +1441,15 @@ export const refreshConnections = (): ConnectionsThunkAction<
 
 const connectionAttemptError = (
   connectionInfo: ConnectionInfo | null,
-  err: any
+  thrown: unknown
 ): ConnectionsThunkAction<void, ConnectionAttemptErrorAction> => {
   return (
     dispatch,
     _getState,
     { track, getExtraConnectionData, compassAssistant, preferences }
   ) => {
+    const err: Error & { code?: string | number; codeName?: string } =
+      toError(thrown);
     const { openConnectionFailedToast } = getNotificationTriggers();
 
     const showReviewButton = !!connectionInfo && !connectionInfo.atlasMetadata;
@@ -2100,7 +2104,7 @@ const performConnection = (
         {
           clusterName: connectionInfo.atlasMetadata?.clusterName,
           connectionId: connectionInfo.id,
-          error: (err as Error).message,
+          error: toError(err).message,
         }
       );
       dispatch(connectionAttemptError(connectionInfo, err));
@@ -2564,7 +2568,7 @@ export const importConnections = (options: {
   ) => {
     dispatch({ type: ActionTypes.ConnectionsImportStart });
     let connections: ConnectionInfo[] = [];
-    let error;
+    let error: Error | undefined;
     if (connectionStorage.importConnections) {
       try {
         await connectionStorage.importConnections(options);
@@ -2572,7 +2576,7 @@ export const importConnections = (options: {
           await importFolders(folderStorage, options);
         }
       } catch (err) {
-        error = err;
+        error = toError(err);
       }
       // Reload even on failure: connections may have been saved before the
       // folder step threw, and the sidebar should show them.
@@ -2580,7 +2584,7 @@ export const importConnections = (options: {
         connections = await connectionStorage.loadAll();
         await dispatch(loadFolders());
       } catch (err) {
-        error ??= err;
+        error ??= toError(err);
       }
     }
     dispatch({
