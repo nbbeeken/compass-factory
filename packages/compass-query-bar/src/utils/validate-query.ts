@@ -8,7 +8,7 @@ import {
 import type { QueryFormFields } from '../constants/query-properties';
 import { QUERY_PROPERTIES } from '../constants/query-properties';
 
-const ALLOWED_SORT_VALUES = [1, -1, 'asc', 'desc'];
+const ALLOWED_SORT_VALUES: readonly unknown[] = [1, -1, 'asc', 'desc'];
 
 function isEmpty(input: unknown): boolean {
   if (input === null || input === undefined) {
@@ -86,7 +86,7 @@ async function isSortValid(input: string) {
   }
 }
 
-function isValidSortDirection(direction: any) {
+function isValidSortDirection(direction: unknown) {
   return (
     ALLOWED_SORT_VALUES.includes(direction) ||
     (isObject(direction) &&
@@ -146,7 +146,7 @@ function isMaxTimeMSValid(input: string | number): number | false {
   return isNumberValid(input);
 }
 
-async function validate(what: string, input: string): Promise<any> {
+async function validate(what: string, input: string): Promise<unknown> {
   switch (what) {
     case 'filter':
       return await isFilterValid(input);

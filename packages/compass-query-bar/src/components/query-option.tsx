@@ -94,8 +94,8 @@ type QueryOptionProps = {
   hasError: boolean;
   onChange: (name: QueryBarProperty, value: string) => void;
   placeholder?: string | (() => HTMLElement);
-  onApply?(): void;
-  onUnsafeIntegerReceived(name: QueryBarProperty): void;
+  onApply?: () => void;
+  onUnsafeIntegerReceived: (name: QueryBarProperty) => void;
   disabled?: boolean;
 };
 

@@ -12,11 +12,10 @@ import {
   createSelectorHook,
 } from 'react-redux';
 import type { AnyAction, Store } from 'redux';
-import type { ThunkActionDispatch } from 'redux-thunk';
-import type { RootState } from './query-bar-store';
+import type { QueryBarThunkDispatch, RootState } from './query-bar-store';
 
 type QueryBarStore = Store<RootState, AnyAction> & {
-  dispatch: ThunkActionDispatch<any>;
+  dispatch: QueryBarThunkDispatch;
 };
 
 export const QueryBarStoreContext = React.createContext<
@@ -27,9 +26,15 @@ export const QueryBarStoreContext = React.createContext<
   // immediately crash
 >(null);
 
-export const Provider: typeof ReduxProvider = ({ children, store }) => {
+export const Provider = ({
+  children,
+  store,
+}: {
+  children?: React.ReactNode;
+  store: Store<RootState, AnyAction>;
+}) => {
   return (
-    <ReduxProvider store={store} context={QueryBarStoreContext as any}>
+    <ReduxProvider store={store} context={QueryBarStoreContext}>
       {children}
     </ReduxProvider>
   );

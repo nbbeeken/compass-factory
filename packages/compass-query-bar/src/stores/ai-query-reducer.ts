@@ -265,16 +265,17 @@ export const runAIQuery = (
         requestId,
         enableStorage: !isFLE,
       });
-    } catch (err: any) {
+    } catch (err) {
       if (signal.aborted) {
         // If we already aborted so we ignore the error.
         return;
       }
+      const error = err as AtlasServiceError & { code?: number };
       trackAndLogFailed({
         errorName: 'request_error',
-        statusCode: (err as AtlasServiceError).statusCode || err?.code,
-        errorCode: (err as AtlasServiceError).errorCode || err?.name,
-        errorMessage: (err as AtlasServiceError).message,
+        statusCode: error.statusCode || error.code,
+        errorCode: error.errorCode || error.name,
+        errorMessage: error.message,
         log,
         track,
         requestId,
@@ -282,7 +283,7 @@ export const runAIQuery = (
       });
       // We're going to reset input state with this error, show the error in the
       // toast instead
-      if ((err as AtlasServiceError).statusCode === 401) {
+      if (error.statusCode === 401) {
         openToast('ai-unauthorized', {
           variant: 'important',
           title: 'Network Error',
@@ -292,9 +293,9 @@ export const runAIQuery = (
       }
       dispatch({
         type: AIQueryActionTypes.AIQueryFailed,
-        errorMessage: (err as AtlasServiceError).message,
-        statusCode: (err as AtlasServiceError).statusCode ?? -1,
-        errorCode: (err as AtlasServiceError).errorCode,
+        errorMessage: error.message,
+        statusCode: error.statusCode ?? -1,
+        errorCode: error.errorCode,
       });
       return;
     } finally {
