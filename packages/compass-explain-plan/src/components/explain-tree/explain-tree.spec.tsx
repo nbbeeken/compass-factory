@@ -14,7 +14,7 @@ describe('ExplainTree [Component]', function () {
           executionTimeMillis: 100,
           totalKeysExamined: 100,
           totalDocsExamined: 100,
-          executionStages: { stage: 'IXSCAN' } as any,
+          executionStages: { stage: 'IXSCAN' },
           allPlansExecution: [],
         }}
       />
