@@ -888,7 +888,7 @@ export class Element extends EventEmitter {
       if (this.parent) {
         this.emitVisibleElementsChanged(this.parent);
       }
-      delete (this as any).parent;
+      this.parent = null;
     } else {
       if (this.originalExpandableValue) {
         this.elements = this._generateElements(this.originalExpandableValue);
