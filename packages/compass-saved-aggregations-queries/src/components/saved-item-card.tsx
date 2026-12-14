@@ -26,7 +26,7 @@ export type SavedItemCardProps = Pick<
   Item,
   'id' | 'type' | 'name' | 'database' | 'collection' | 'lastModified'
 > & {
-  onAction(id: string, actionName: Action): void;
+  onAction: (id: string, actionName: Action) => void;
 };
 
 const namespacePart = css({

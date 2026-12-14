@@ -14,7 +14,7 @@ import { cancelEditItem, updateItem } from '../stores/edit-item';
 type EditItemModalProps = {
   isModalOpen: boolean;
   item?: Pick<Item, 'id' | 'name' | 'type'>;
-  onSubmit(id: string, attributes: UpdateItemAttributes): void;
+  onSubmit: (id: string, attributes: UpdateItemAttributes) => void;
   onCancel: () => void;
 };
 

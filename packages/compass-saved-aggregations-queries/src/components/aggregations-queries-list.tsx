@@ -85,15 +85,15 @@ const GridControls = () => {
 export type AggregationsQueriesListProps = {
   loading: boolean;
   items: Item[];
-  onMount(): void;
-  onOpenItem(id: string, activeConnections: ConnectionInfo[]): void;
-  onOpenItemForDiffTarget(
+  onMount: () => void;
+  onOpenItem: (id: string, activeConnections: ConnectionInfo[]) => void;
+  onOpenItemForDiffTarget: (
     id: string,
     activeConnections: ConnectionInfo[]
-  ): void;
-  onEditItem(id: string): void;
-  onDeleteItem(id: string): void;
-  onCopyToClipboard(id: string): void;
+  ) => void;
+  onEditItem: (id: string) => void;
+  onDeleteItem: (id: string) => void;
+  onCopyToClipboard: (id: string) => void;
 };
 
 export const AggregationsQueriesList = ({
