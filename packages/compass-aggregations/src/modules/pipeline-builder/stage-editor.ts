@@ -1,12 +1,12 @@
 import type { Action, Reducer } from 'redux';
 import HadronDocument from '@mongodb-js/hadron-document';
-import type { AggregateOptions, MongoServerError } from 'mongodb';
+import type { AggregateOptions } from 'mongodb';
 import { prettify } from '@mongodb-js/compass-editor';
 import {
   ExperimentTestGroups,
   ExperimentTestNames,
 } from '@mongodb-js/compass-telemetry/provider';
-import { cancellableWait } from '@mongodb-js/compass-events';
+import { cancellableWait, toError } from '@mongodb-js/compass-events';
 import type { RestorePipelineAction } from '../saved-pipeline';
 import { RESTORE_PIPELINE } from '../saved-pipeline';
 import type { PipelineBuilderThunkAction } from '../';
@@ -103,7 +103,7 @@ export type StagePreviewFetchSuccessAction = {
 export type StagePreviewFetchErrorAction = {
   type: typeof StageEditorActionTypes.StagePreviewFetchError;
   id: number;
-  error: MongoServerError;
+  error: Error;
 };
 
 export type StageRunAction = {
@@ -121,7 +121,7 @@ export type StageRunSuccessAction = {
 export type StageRunErrorAction = {
   type: typeof StageEditorActionTypes.StageRunError;
   id: number;
-  error: MongoServerError;
+  error: Error;
 };
 
 export type ChangeStageValueAction = {
@@ -471,7 +471,7 @@ export const loadStagePreview = (
       dispatch({
         type: StageEditorActionTypes.StagePreviewFetchError,
         id: idx,
-        error: err as MongoServerError,
+        error: toError(err),
       });
     }
   };
@@ -609,11 +609,11 @@ export const runStage = (
           pipeline[pipeline.length - 1]
         )
       );
-    } catch (error: any) {
+    } catch (error) {
       dispatch({
         type: StageEditorActionTypes.StageRunError,
         id: idx,
-        error,
+        error: toError(error),
       });
     }
   };
@@ -1249,7 +1249,7 @@ export type StoreStage = {
   stageOperator: string | null;
   value: string | null;
   syntaxError: PipelineParserError | null;
-  serverError: MongoServerError | null;
+  serverError: Error | null;
   loading: boolean;
   previewDocs: HadronDocument[] | null;
   // Sticky flag: true once a successful preview has returned at least one

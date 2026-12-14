@@ -60,10 +60,10 @@ export default function reducer(
  * Action creator for showing the error that occured with updating the view.
  */
 export const updateViewErrorOccured = (
-  error: Error | string
+  error: unknown
 ): ErrorUpdatingViewAction => ({
   type: ERROR_UPDATING_VIEW,
-  error: `${error}`,
+  error: String(error),
 });
 
 /**
@@ -154,7 +154,7 @@ export const updateView = (): PipelineBuilderThunkAction<Promise<void>> => {
       debug('selecting namespace', viewNamespace);
       connectionScopedAppRegistry.emit('view-edited', viewNamespace);
       workspaces.openCollectionWorkspace(connectionInfo.id, viewNamespace);
-    } catch (e: any) {
+    } catch (e) {
       debug('Unexpected error updating view', e);
       dispatch(updateViewErrorOccured(e));
     }

@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { connect } from 'react-redux';
-import type { MongoServerError } from 'mongodb';
 import {
   CodemirrorMultilineEditor,
   createStageAutocompleter,
@@ -99,7 +98,7 @@ type StageEditorProps = {
   stageValue: string | null;
   serverVersion: string;
   syntaxError: PipelineParserError | null;
-  serverError: MongoServerError | null;
+  serverError: Error | null;
   serverErrorStageIdx: number | null;
   num_stages: number;
   editor_view_type: 'text' | 'stage' | 'focus';

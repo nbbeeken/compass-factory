@@ -16,7 +16,6 @@ import {
   useSafeIntegerLinter,
 } from '@mongodb-js/compass-editor';
 import type { Annotation } from '@mongodb-js/compass-editor';
-import type { MongoServerError } from 'mongodb';
 import { useAutocompleteFields } from '@mongodb-js/compass-field-store';
 import { useTelemetry } from '@mongodb-js/compass-telemetry/provider';
 import { useConnectionInfoRef } from '@mongodb-js/compass-connections/provider';
@@ -94,7 +93,7 @@ export type PipelineEditorProps = {
   num_stages: number;
   pipelineText: string;
   syntaxErrors: PipelineParserError[];
-  serverError: MongoServerError | null;
+  serverError: Error | null;
   serverVersion: string;
   searchIndexesStatus: string;
   searchIndexes: SearchIndex[];
