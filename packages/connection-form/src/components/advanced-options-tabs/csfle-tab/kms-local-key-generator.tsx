@@ -19,6 +19,18 @@ const bannerContainerStyles = css({
   marginTop: spacing[400],
 });
 
+// A BSON Binary exposes its length as a method, not a property.
+function keyMaterialLength(
+  key: LocalKMSProviderConfiguration['key'] | undefined
+): number {
+  if (key === undefined) {
+    return 0;
+  }
+  return typeof key === 'string' || key instanceof Uint8Array
+    ? key.length
+    : key.length();
+}
+
 function KMSLocalKeyGenerator({
   kmsProviderName,
   connectionOptions,
@@ -50,7 +62,7 @@ function KMSLocalKeyGenerator({
         <Button
           data-testid="generate-local-key-button"
           variant={ButtonVariant.Default}
-          disabled={Number(kmsConfig?.key?.length || 0) > 0}
+          disabled={keyMaterialLength(kmsConfig?.key) > 0}
           onClick={generateRandomKey}
         >
           Generate Random Key
