@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
+import { toError } from '@mongodb-js/compass-events';
 import { createLogger } from '@mongodb-js/compass-logging';
 
 const { log, mongoLogId } = createLogger('COMPASS-MAIN');
@@ -19,7 +20,7 @@ function processPath(p: string): string {
 }
 
 export async function setupCSFLELibrary(): Promise<void> {
-  const errors: Error[] = [];
+  const errors: unknown[] = [];
   let cryptSharedLibPath;
   if (!cryptSharedLibPath) {
     // This is not a loop so that the require() parts receive literal strings
@@ -30,7 +31,7 @@ export async function setupCSFLELibrary(): Promise<void> {
       );
       await fs.access(candidate);
       cryptSharedLibPath = candidate;
-    } catch (err: any) {
+    } catch (err) {
       errors.push(err);
     }
     try {
@@ -39,7 +40,7 @@ export async function setupCSFLELibrary(): Promise<void> {
       );
       await fs.access(candidate);
       cryptSharedLibPath = candidate;
-    } catch (err: any) {
+    } catch (err) {
       errors.push(err);
     }
     try {
@@ -48,7 +49,7 @@ export async function setupCSFLELibrary(): Promise<void> {
       );
       await fs.access(candidate);
       cryptSharedLibPath = candidate;
-    } catch (err: any) {
+    } catch (err) {
       errors.push(err);
     }
   }
@@ -58,7 +59,7 @@ export async function setupCSFLELibrary(): Promise<void> {
       'AutoEncryption',
       'No MongoDB Crypt library available',
       {
-        errors: errors.map((err) => err.message),
+        errors: errors.map((err) => toError(err).message),
       }
     );
   } else {
