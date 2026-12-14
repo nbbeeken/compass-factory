@@ -6,13 +6,13 @@ import type { TrackFunction } from './types';
 function emit(
   ipc: HadronIpcRenderer | null | undefined,
   event: string,
-  data: Record<string, any>
+  data: { event: string; properties: Record<string, unknown> }
 ): void {
   // We use ipc.callQuiet instead of ipc.call because we already
   // print debugging messages below
   void ipc?.callQuiet?.(event, data);
   if (typeof process !== 'undefined' && typeof process.emit === 'function') {
-    (process as any).emit(event, data);
+    (process as NodeJS.EventEmitter).emit(event, data);
   }
 }
 
@@ -29,7 +29,7 @@ export function createIpcTrack(
 
 export function createIpcSendTrack() {
   // This application may not be running in an Node.js/Electron context.
-  const ipc =
+  const ipc: HadronIpcRenderer | null | undefined =
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('@mongodb-js/hadron-ipc').ipcRenderer;
 
