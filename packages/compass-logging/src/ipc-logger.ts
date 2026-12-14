@@ -5,13 +5,13 @@ import { createGenericLogger } from './logger';
 function emit(
   ipc: HadronIpcRenderer | null | undefined,
   event: string,
-  data: Record<string, any>
+  data: { line: string }
 ): void {
   // We use ipc.callQuiet instead of ipc.call because we already
   // print debugging messages below
   void ipc?.callQuiet?.(event, data);
   if (typeof process !== 'undefined' && typeof process.emit === 'function') {
-    (process as any).emit(event, data);
+    (process as NodeJS.EventEmitter).emit(event, data);
   }
 }
 

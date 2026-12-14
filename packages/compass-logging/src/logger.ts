@@ -14,7 +14,7 @@ export type Logger = {
 
 export function createGenericLogger(
   component: string,
-  emit: (event: string, arg: any) => void
+  emit: (event: string, arg: { line: string }) => void
 ): Logger {
   // Do not create an actual Writable stream here, since the callback
   // logic in Node.js streams would mean that two writes from the
