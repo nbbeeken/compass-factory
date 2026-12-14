@@ -24,14 +24,8 @@ describe('DesktopWelcomeTab', function () {
 
   it('does not render create cluster button when enableCreatingNewConnections is false', function () {
     renderDesktopWelcomeTab({ enableCreatingNewConnections: false });
-    try {
-      screen.getByRole('button', { name: 'Add new connection' });
-      expect.fail('add-new-connection-button should not be rendered');
-    } catch (err: any) {
-      expect(err.message).to.not.equal(
-        'add-new-connection-button should not be rendered'
-      );
-    }
+    expect(screen.queryByRole('button', { name: 'Add new connection' })).to.not
+      .exist;
   });
 
   context('when enableCreatingNewConnections is true', function () {
