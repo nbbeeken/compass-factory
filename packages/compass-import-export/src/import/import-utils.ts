@@ -6,8 +6,14 @@ import stripBomStream from 'strip-bom-stream';
 import { createDebug } from '../utils/logger';
 import { Utf8Validator } from '../utils/utf8-validator';
 import { ByteCounter } from '../utils/byte-counter';
-import type { ImportResult, ErrorJSON, ImportOptions } from './import-types';
+import type {
+  ImportResult,
+  ErrorJSON,
+  ImportError,
+  ImportOptions,
+} from './import-types';
 import { ImportWriter } from './import-writer';
+import type { ImportWriterError } from './import-writer';
 
 const debug = createDebug('import');
 
@@ -34,19 +40,22 @@ export function makeImportResult(
   return result;
 }
 
-export function errorToJSON(error: any): ErrorJSON {
-  const obj: ErrorJSON = {
-    name: error.name,
-    message: error.message,
+export function errorToJSON({
+  name,
+  message,
+  index,
+  code,
+  op,
+  errInfo,
+}: ErrorJSON): ErrorJSON {
+  return {
+    name,
+    message,
+    ...(index !== undefined && { index }),
+    ...(code !== undefined && { code }),
+    ...(op !== undefined && { op }),
+    ...(errInfo !== undefined && { errInfo }),
   };
-
-  for (const key of ['index', 'code', 'op', 'errInfo'] as const) {
-    if (error[key] !== undefined) {
-      obj[key] = error[key];
-    }
-  }
-
-  return obj;
 }
 
 function hasArrayOfLength(
@@ -95,15 +104,15 @@ export class DocStatsCollector {
   }
 }
 
-type Transformer = {
-  transform: (chunk: any) => Document;
+type Transformer<T> = {
+  transform: (chunk: T) => Document;
   lineAnnotation: (numProcessed: number) => string;
 };
 
-export async function doImport(
+export async function doImport<T>(
   input: Readable,
   streams: Duplex[],
-  transformer: Transformer,
+  transformer: Transformer<T>,
   {
     dataService,
     ns,
@@ -168,7 +177,7 @@ export async function doImport(
 
       let doc: Document;
       try {
-        doc = transformer.transform(chunk);
+        doc = transformer.transform(chunk as T);
       } catch (err) {
         ++numParseErrors;
         // deal with transform error
@@ -192,10 +201,11 @@ export async function doImport(
       try {
         // write
         await importWriter.write(doc);
-      } catch (err: any) {
+      } catch (err) {
         // if there is no writeErrors property, then it isn't an
         // ImportWriteError, so probably not recoverable
-        if (!err.writeErrors) {
+        const { writeErrors } = err as Partial<ImportWriterError>;
+        if (!writeErrors) {
           throw err;
         }
 
@@ -206,7 +216,7 @@ export async function doImport(
           throw err;
         }
 
-        for (const error of err.writeErrors) {
+        for (const error of writeErrors) {
           errorCallback?.(errorToJSON(error));
         }
       }
@@ -220,10 +230,11 @@ export async function doImport(
     // also insert the remaining partial batch
     try {
       await importWriter.finish();
-    } catch (err: any) {
+    } catch (err) {
       // if there is no writeErrors property, then it isn't an
       // ImportWriteError, so probably not recoverable
-      if (!err.writeErrors) {
+      const { writeErrors } = err as Partial<ImportWriterError>;
+      if (!writeErrors) {
         throw err;
       }
 
@@ -234,12 +245,12 @@ export async function doImport(
         throw err;
       }
 
-      for (const error of err.writeErrors) {
+      for (const error of writeErrors) {
         errorCallback?.(errorToJSON(error));
       }
     }
-  } catch (err: any) {
-    if (err.code === 'ABORT_ERR') {
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ABORT_ERR') {
       debug('import:aborting');
 
       const result = makeImportResult(
@@ -254,7 +265,7 @@ export async function doImport(
     }
 
     // stick the result onto the error so that we can tell how far it got
-    err.result = makeImportResult(
+    (err as ImportError).result = makeImportResult(
       importWriter,
       numProcessed,
       numParseErrors,

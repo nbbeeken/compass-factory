@@ -62,7 +62,7 @@ export async function exportJSON({
 
   const docStream = new Transform({
     objectMode: true,
-    transform: function (chunk: any, encoding, callback) {
+    transform: function (chunk: Document, encoding, callback) {
       // NOTE: This count is used as the final documents written count,
       // however it does not, at this point, represent the count of documents
       // written to the file as this is an earlier point in the pipeline.
@@ -92,8 +92,8 @@ export async function exportJSON({
       [inputStream, docStream, output],
       ...(abortSignal ? [{ signal: abortSignal }] : [])
     );
-  } catch (err: any) {
-    if (err.code === 'ABORT_ERR') {
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ABORT_ERR') {
       return {
         docsWritten,
         aborted: true,

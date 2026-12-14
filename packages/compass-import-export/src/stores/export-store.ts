@@ -1,5 +1,6 @@
 import type AppRegistry from '@mongodb-js/compass-app-registry';
 import type { Action, AnyAction } from 'redux';
+import type { Document } from 'bson';
 import { createStore, applyMiddleware, combineReducers } from 'redux';
 import type { ThunkAction } from 'redux-thunk';
 import thunk from 'redux-thunk';
@@ -14,6 +15,7 @@ import {
   openExport,
   connectionDisconnected,
 } from '../modules/export';
+import type { ExportAggregation, ExportQuery } from '../export/export-types';
 
 export function configureStore(services: ExportPluginServices) {
   return createStore(
@@ -45,9 +47,9 @@ export type ExportThunkAction<R, A extends Action = AnyAction> = ThunkAction<
 
 type OpenExportEvent = {
   namespace: string;
-  query: any;
+  query?: ExportQuery & { project?: Document };
   exportFullCollection: true;
-  aggregation: any;
+  aggregation?: ExportAggregation;
   origin: 'menu' | 'crud-toolbar' | 'empty-state' | 'aggregations-toolbar';
 };
 
@@ -97,10 +99,10 @@ export function activatePlugin(
         openExport({
           connectionId,
           namespace,
-          query: {
+          query: query && {
             // In the query bar we use `project` instead of `projection`.
             ...query,
-            ...(query?.project ? { projection: query.project } : {}),
+            ...(query.project ? { projection: query.project } : {}),
           },
           exportFullCollection,
           aggregation,

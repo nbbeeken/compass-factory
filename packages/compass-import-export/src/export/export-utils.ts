@@ -10,7 +10,7 @@ export function lookupValueForPath(
   row: Document,
   path: PathPart[],
   allowObjectsAndArrays?: boolean
-): any {
+): unknown {
   /*
   Descend along objects and arrays to find a BSON value (ie. something that's
   not an object or an array) that we can stringify and put in a field.
@@ -33,7 +33,7 @@ export function lookupValueForPath(
   we can support optionally serializing arrays and objects as EJSON strings.
   */
 
-  let value: any = row;
+  let value: unknown = row;
 
   for (const part of path) {
     if (part.type === 'index') {
@@ -44,7 +44,7 @@ export function lookupValueForPath(
       }
     } else {
       if (_.isPlainObject(value)) {
-        value = value[part.name];
+        value = (value as Document)[part.name];
       } else {
         return undefined;
       }
@@ -100,7 +100,7 @@ export class ColumnRecorder {
     return this.columns.length;
   }
 
-  addToColumns(value: any, path: PathPart[] = []) {
+  addToColumns(value: unknown, path: PathPart[] = []) {
     // Something to keep in mind is that with arrays and objects we could
     // potentially have an enormous amount of distinct paths. In that case we
     // might want to either error or just EJSON.stringify() the top-level field.
@@ -110,7 +110,7 @@ export class ColumnRecorder {
       }
     } else if (_.isPlainObject(value)) {
       for (const [name, child] of Object.entries(
-        value as Record<string, any>
+        value as Record<string, unknown>
       )) {
         this.addToColumns(child, [...path, { type: 'field', name }]);
       }

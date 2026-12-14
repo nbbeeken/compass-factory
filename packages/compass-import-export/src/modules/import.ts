@@ -267,7 +267,7 @@ export const startImport = (): ImportThunkAction<Promise<void>> => {
     let errorLog: ImportErrorLog | undefined;
     try {
       errorLog = await createImportErrorLog();
-    } catch (err: any) {
+    } catch (err) {
       // The import still works, the toast just can't offer the full log
       debug('Error while creating the import error log:', err);
     }

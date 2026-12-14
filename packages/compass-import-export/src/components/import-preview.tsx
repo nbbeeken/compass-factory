@@ -330,7 +330,7 @@ function TypeWarning({
   );
 }
 
-function capStringLength(value: any): string {
+function capStringLength(value: unknown): string {
   if (typeof value !== 'string') {
     return '';
   }

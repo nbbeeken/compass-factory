@@ -196,8 +196,8 @@ export async function analyzeCSVFields({
       ],
       ...(abortSignal ? [{ signal: abortSignal }] : [])
     );
-  } catch (err: any) {
-    if (err.code === 'ABORT_ERR') {
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ABORT_ERR') {
       result.aborted = true;
     } else {
       throw err;
