@@ -102,8 +102,8 @@ type NavigationItemProps = {
     };
   };
   onItemAction: OnItemAction;
-  onItemExpand(item: SidebarActionableItem, isExpanded: boolean): void;
-  getContextMenuGroups(item: SidebarTreeItem): ContextMenuItemGroup[];
+  onItemExpand: (item: SidebarActionableItem, isExpanded: boolean) => void;
+  getContextMenuGroups: (item: SidebarTreeItem) => ContextMenuItemGroup[];
 };
 
 export function NavigationItem({

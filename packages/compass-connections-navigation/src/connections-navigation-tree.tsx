@@ -81,7 +81,7 @@ export interface ConnectionsNavigationTreeProps {
   folderAssignments?: Record<string, string>;
   activeWorkspace: WorkspaceTab | null;
   expanded: Record<string, false | Record<string, boolean>>;
-  onItemExpand(item: SidebarActionableItem, isExpanded: boolean): void;
+  onItemExpand: (item: SidebarActionableItem, isExpanded: boolean) => void;
   onItemAction: OnItemAction;
   onMoveConnectionToFolder: (
     connectionId: string,

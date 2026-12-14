@@ -496,11 +496,11 @@ describe('ConnectionsNavigationTree', function () {
   [
     {
       name: 'when connection is not writable',
-      async renderReadonlyComponent(
+      renderReadonlyComponent: async (
         props: Partial<
           React.ComponentProps<typeof ConnectionsNavigationTree>
         > = {}
-      ) {
+      ) => {
         const readonlyConnections: ConnectedConnection[] = [
           {
             ...(connections[0] as ConnectedConnection),
@@ -518,11 +518,11 @@ describe('ConnectionsNavigationTree', function () {
     },
     {
       name: 'when connection is datalake',
-      async renderReadonlyComponent(
+      renderReadonlyComponent: async (
         props: Partial<
           React.ComponentProps<typeof ConnectionsNavigationTree>
         > = {}
-      ) {
+      ) => {
         const readonlyConnections: ConnectedConnection[] = [
           {
             ...(connections[0] as ConnectedConnection),
@@ -540,11 +540,11 @@ describe('ConnectionsNavigationTree', function () {
     },
     {
       name: 'when preferences is readonly',
-      async renderReadonlyComponent(
+      renderReadonlyComponent: async (
         props: Partial<
           React.ComponentProps<typeof ConnectionsNavigationTree>
         > = {}
-      ) {
+      ) => {
         const readonlyConnections: ConnectedConnection[] = [
           connections[0] as ConnectedConnection,
           connections[1] as ConnectedConnection,
