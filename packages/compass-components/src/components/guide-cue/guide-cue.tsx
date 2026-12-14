@@ -118,6 +118,7 @@ export const GuideCue = <T extends HTMLElement>({
   const refEl = useRef<T>(triggerNode ?? null);
   const [readyToRender, setReadyToRender] = useState(false);
   const context = useContext(GuideCueContext);
+  const { onNext: onNextCue, onNextGroup: onNextGroupCue } = context;
 
   const cueData = useMemo(() => {
     if (!groupId) {
@@ -212,17 +213,17 @@ export const GuideCue = <T extends HTMLElement>({
     guideCueService.markGroupAsVisited(cueData.groupId);
     guideCueService.onNext();
 
-    context.onNextGroup?.({
+    onNextGroupCue?.({
       ...cueData,
       groupSteps: GROUP_STEPS_MAP.get(cueData.groupId) ?? 0,
     });
-  }, [cueData, context.onNextGroup]);
+  }, [cueData, onNextGroupCue]);
 
   const onNext = useCallback(() => {
     guideCueService.markCueAsVisited(cueData.cueId, cueData.groupId);
     guideCueService.onNext();
-    context.onNext?.(cueData);
-  }, [cueData, context.onNext]);
+    onNextCue?.(cueData);
+  }, [cueData, onNextCue]);
 
   useEffect(() => {
     if (!isCueOpen || !refEl.current) {

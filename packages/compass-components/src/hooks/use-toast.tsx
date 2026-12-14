@@ -56,7 +56,7 @@ class GlobalToastState implements ToastActions {
       ...defaultToastProperties,
       ...props,
       'data-testid': `toast-${id}`,
-      onClose: (e: React.EventHandler<any>) => {
+      onClose: (e: React.SyntheticEvent) => {
         this.closeToast(id);
         props.onClose?.(e);
       },
@@ -184,6 +184,7 @@ const ToastStateHandler: React.FunctionComponent<{
     return () => {
       const ids = _toastState.clear();
       ids?.forEach((id) => {
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- toastRef holds the latest toast API, not a DOM node; reading it at cleanup time is intended
         toastRef.current.popToast(id);
       });
     };
