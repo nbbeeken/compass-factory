@@ -98,6 +98,17 @@ describe('relationships', function () {
       ]);
       expect(getValuesFromPath(doc, ['does', 'not', 'exist'])).to.deep.eq([]);
     });
+
+    it('return no values when the path crosses a primitive or null', function () {
+      expect(getValuesFromPath({ foo: null }, ['foo', 'bar'])).to.deep.eq([]);
+      expect(getValuesFromPath({ foo: 'abc' }, ['foo', 'bar'])).to.deep.eq([]);
+      expect(
+        getValuesFromPath({ foo: [{ bar: 1 }, 2, null, { bar: 3 }] }, [
+          'foo',
+          'bar',
+        ])
+      ).to.deep.eq([1, 3]);
+    });
   });
 
   describe('inferForeignToLocalRelationshipsForCollection', function () {
@@ -152,6 +163,84 @@ describe('relationships', function () {
           {
             cardinality: 1,
             fields: ['coll1_id'],
+            ns: 'db.coll2',
+          },
+          {
+            cardinality: 1,
+            fields: ['_id'],
+            ns: 'db.coll1',
+          },
+        ],
+      ]);
+    });
+
+    it('infer a relationship when some sampled documents have a primitive in place of an object', async function () {
+      const collections: {
+        ns: string;
+        schema: MongoDBJSONSchema;
+        sample: Document[];
+      }[] = [
+        {
+          ns: 'db.coll1',
+          schema: {
+            bsonType: 'object',
+            properties: { _id: { bsonType: 'string' } },
+          },
+          sample: [{ _id: 'abc' }],
+        },
+        {
+          ns: 'db.coll2',
+          schema: {
+            bsonType: 'object',
+            properties: {
+              _id: { bsonType: 'string' },
+              ref: {
+                anyOf: [
+                  { bsonType: 'null' },
+                  { bsonType: 'int' },
+                  {
+                    bsonType: 'object',
+                    properties: { coll1_id: { bsonType: 'string' } },
+                  },
+                ],
+              },
+            },
+          },
+          sample: [{ ref: null }, { ref: 1 }, { ref: { coll1_id: 'abc' } }],
+        },
+      ];
+      const mockDataService = Sinon.spy({
+        indexes() {
+          return Promise.resolve([
+            { name: '_id_', fields: [{ field: '_id' }] },
+          ]);
+        },
+        count(ns: string) {
+          if (ns === 'db.coll1') {
+            return Promise.resolve(1);
+          }
+          return Promise.resolve(0);
+        },
+      });
+      const onError = Sinon.spy();
+      const relationships = await inferForeignToLocalRelationshipsForCollection(
+        collections[0].ns,
+        collections[0].schema,
+        collections[0].sample,
+        collections,
+        mockDataService as any,
+        undefined,
+        onError
+      );
+      expect(onError).to.not.have.been.called;
+      expect(mockDataService.count).to.have.been.calledOnceWith('db.coll1', {
+        _id: { $in: ['abc'] },
+      });
+      expect(relationships).to.deep.eq([
+        [
+          {
+            cardinality: 1,
+            fields: ['ref', 'coll1_id'],
             ns: 'db.coll2',
           },
           {

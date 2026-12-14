@@ -76,17 +76,18 @@ export function findPropertyPathsMatchingSchema(
 /**
  * @internal exported only for testing purposes
  */
-export function getValuesFromPath(doc: Document, path: string[]): Document[] {
+export function getValuesFromPath(doc: unknown, path: string[]): unknown[] {
   const [currentPath, ...restPath] = path;
   // We're at the end of the path, return current doc
   if (!currentPath) {
     return [doc];
   }
-  // Path doesn't exist in this document
-  if (!(currentPath in doc)) {
+  // Path doesn't exist in this document. Sampled documents can hold a
+  // primitive or null where the schema also has an object at this path.
+  if (typeof doc !== 'object' || doc === null || !(currentPath in doc)) {
     return [];
   }
-  const slice = doc[currentPath];
+  const slice: unknown = Reflect.get(doc, currentPath);
   // For arrays, recursively pick up all the values for provided path
   if (Array.isArray(slice)) {
     return slice.flatMap((item) => {
