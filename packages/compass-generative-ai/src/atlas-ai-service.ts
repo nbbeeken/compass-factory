@@ -80,7 +80,7 @@ type AIQuery = {
   };
 };
 
-function hasExtraneousKeys(obj: any, expectedKeys: string[]) {
+function hasExtraneousKeys(obj: object, expectedKeys: string[]) {
   return Object.keys(obj).some((key) => !expectedKeys.includes(key));
 }
 
@@ -88,12 +88,16 @@ function requestUrl(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
 }
 
-export function validateAIQueryResponse(
-  response: any
-): asserts response is AIQuery {
-  const { content } = response ?? {};
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
 
-  if (typeof content !== 'object' || content === null) {
+export function validateAIQueryResponse(
+  response: unknown
+): asserts response is AIQuery {
+  const content = isRecord(response) ? response.content : undefined;
+
+  if (!isRecord(content)) {
     throw new Error('Unexpected response: expected content to be an object');
   }
 
@@ -111,7 +115,7 @@ export function validateAIQueryResponse(
     );
   }
 
-  if (query && typeof query !== 'object') {
+  if (!isRecord(query)) {
     throw new Error('Unexpected response: expected query to be an object');
   }
 
@@ -149,7 +153,10 @@ export function validateAIQueryResponse(
     }
   }
 
-  if (aggregation && typeof aggregation.pipeline !== 'string') {
+  if (
+    aggregation &&
+    (!isRecord(aggregation) || typeof aggregation.pipeline !== 'string')
+  ) {
     throw new Error(
       `Unexpected response: expected aggregation pipeline to be a string, got ${JSON.stringify(
         aggregation,
@@ -161,11 +168,11 @@ export function validateAIQueryResponse(
 }
 
 export function validateAIAggregationResponse(
-  response: any
+  response: unknown
 ): asserts response is AIAggregation {
-  const { content } = response;
+  const content = isRecord(response) ? response.content : undefined;
 
-  if (typeof content !== 'object' || content === null) {
+  if (!isRecord(content)) {
     throw new Error('Unexpected response: expected content to be an object');
   }
 
@@ -173,13 +180,17 @@ export function validateAIAggregationResponse(
     throw new Error('Unexpected keys in response: expected aggregation');
   }
 
-  if (content.aggregation && typeof content.aggregation.pipeline !== 'string') {
+  const { aggregation } = content;
+  if (
+    aggregation &&
+    (!isRecord(aggregation) || typeof aggregation.pipeline !== 'string')
+  ) {
     // Compared to queries where we will always get the `query` field, for
     // aggregations backend deletes the whole `aggregation` key if pipeline is
     // empty, so we only validate `pipeline` key if `aggregation` key is present
     throw new Error(
       `Unexpected response: expected aggregation to be a string, got ${String(
-        content.aggregation.pipeline
+        isRecord(aggregation) ? aggregation.pipeline : aggregation
       )}`
     );
   }
