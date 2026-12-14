@@ -17,7 +17,7 @@ const rowStyles = css({
 
 type QueryBarRowProps = {
   queryOptionsLayout: QueryBarRowLayout;
-  onApply?(): void;
+  onApply?: () => void;
   placeholders?: Record<QueryProperty, string>;
   disabled?: boolean;
 };
