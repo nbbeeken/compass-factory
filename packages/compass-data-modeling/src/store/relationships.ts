@@ -134,7 +134,7 @@ export async function inferForeignToLocalRelationshipsForCollection(
   collections: { ns: string; schema: MongoDBJSONSchema; sample: Document[] }[],
   dataService: DataService,
   abortSignal?: AbortSignal,
-  onError?: (err: any) => void
+  onError?: (err: unknown) => void
 ): Promise<Relationship['relationship'][]> {
   const idSchema = foreignSchema.properties?._id;
   if (!idSchema) {

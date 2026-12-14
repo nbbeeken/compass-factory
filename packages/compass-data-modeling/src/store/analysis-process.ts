@@ -1,4 +1,5 @@
 import type { Reducer } from 'redux';
+import { toError } from '@mongodb-js/compass-events';
 import {
   analyzeDocuments,
   type MongoDBJSONSchema,
@@ -585,8 +586,8 @@ export function redoAnalysis(
 export class RelationshipInferenceError extends Error {
   public relationshipInferencePhaseMs?: number;
 
-  constructor(cause: Error, relationshipInferencePhaseMs?: number) {
-    super(cause.message, { cause });
+  constructor(cause: unknown, relationshipInferencePhaseMs?: number) {
+    super(toError(cause).message, { cause });
     this.name = 'RelationshipInferenceError';
     this.relationshipInferencePhaseMs = relationshipInferencePhaseMs;
   }
@@ -651,7 +652,7 @@ async function getInferredRelations({
                     mongoLogId(1_001_000_371),
                     'DataModeling',
                     'Failed to identify relationship for collection',
-                    { ns, error: err.message }
+                    { ns, error: toError(err).message }
                   );
                 }
               );
@@ -677,10 +678,7 @@ async function getInferredRelations({
       ? Date.now() - relationsInferenceStartTime
       : undefined;
 
-    throw new RelationshipInferenceError(
-      err as Error,
-      relationshipInferencePhaseMs
-    );
+    throw new RelationshipInferenceError(err, relationshipInferencePhaseMs);
   }
 }
 
