@@ -79,7 +79,7 @@ export type IndexDefinition = {
   properties: (
     'unique' | 'sparse' | 'partial' | 'ttl' | 'collation' | 'shardKey'
   )[];
-  extra: Record<string, string | number | boolean | Record<string, any>>;
+  extra: Record<string, string | number | boolean | Record<string, unknown>>;
   size: IndexSize;
   relativeSize: number;
   buildProgress: IndexBuildProgress;

@@ -321,12 +321,12 @@ export function getDatabasesByRoles(
 // From https://github.com/mongodb/mongo/blob/master/src/mongo/base/error_codes.yml#L206
 const ERROR_CODE_UNAUTHORIZED = 13;
 
-export function isNotAuthorized(err: any) {
+export function isNotAuthorized(err: unknown) {
   if (!err) {
     return false;
   }
 
-  if (err.code === ERROR_CODE_UNAUTHORIZED) {
+  if ((err as { code?: unknown }).code === ERROR_CODE_UNAUTHORIZED) {
     return true;
   }
 
@@ -335,7 +335,7 @@ export function isNotAuthorized(err: any) {
   return new RegExp('not (authorized|allowed)', 'i').test(msg);
 }
 
-export function isNotSupportedPipelineStage(err: any) {
+export function isNotSupportedPipelineStage(err: unknown) {
   if (!err) {
     return false;
   }
