@@ -71,7 +71,7 @@ export function installWindowsSetup({
       } catch (error) {
         console.warn(
           `Failed to remove install location ${installLocation}: ${
-            error instanceof Error ? error.message : error
+            error instanceof Error ? error.message : String(error)
           }`
         );
       }
