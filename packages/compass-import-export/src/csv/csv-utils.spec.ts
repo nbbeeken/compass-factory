@@ -674,23 +674,23 @@ describe('parseCSVValue', function () {
   });
 
   it('parses date', function () {
-    expect(
-      parseCSVValue('2023-01-04T16:22:59.453Z', 'date')?.toString()
-    ).to.deep.equal(new Date('2023-01-04T16:22:59.453Z').toString());
+    expect(parseCSVValue('2023-01-04T16:22:59.453Z', 'date')).to.deep.equal(
+      new Date('2023-01-04T16:22:59.453Z')
+    );
 
     // same thing without the T
-    expect(
-      parseCSVValue('2023-01-04 16:22:59.453Z', 'date')?.toString()
-    ).to.deep.equal(new Date('2023-01-04T16:22:59.453Z').toString());
+    expect(parseCSVValue('2023-01-04 16:22:59.453Z', 'date')).to.deep.equal(
+      new Date('2023-01-04T16:22:59.453Z')
+    );
 
     // number
-    expect(parseCSVValue('1648425600000', 'date')?.toString()).to.deep.equal(
-      new Date(+'1648425600000').toString()
+    expect(parseCSVValue('1648425600000', 'date')).to.deep.equal(
+      new Date(+'1648425600000')
     );
 
     // date only
-    expect(parseCSVValue('2023-01-04', 'date')?.toString()).to.deep.equal(
-      new Date('2023-01-04').toString()
+    expect(parseCSVValue('2023-01-04', 'date')).to.deep.equal(
+      new Date('2023-01-04')
     );
 
     expect(() => parseCSVValue('abc', 'date')).to.throw('"abc" is not a date');
@@ -1213,7 +1213,7 @@ describe('isCompatibleCSVFieldType', function () {
           break;
 
         default:
-          throw new Error(`Missing case for ${selectedType}`);
+          throw new Error(`Missing case for ${String(selectedType)}`);
       }
     });
   }
