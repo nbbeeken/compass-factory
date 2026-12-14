@@ -1,3 +1,4 @@
+import type { SimplifiedSchema } from '@mongodb-js/mongodb-schema';
 import { toJSString } from '@mongodb-js/shell-bson-parser';
 import { AiChatbotPromptTooLargeError } from '../chatbot-errors';
 import { flattenSchemaToObject } from './util';
@@ -63,7 +64,7 @@ type BuildPromptOptions = {
   userInput: string;
   databaseName: string;
   collectionName: string;
-  schema?: unknown;
+  schema?: SimplifiedSchema;
   sampleDocuments?: unknown[];
   // The query/aggregation the user currently has set, in shell syntax.
   // Passed as context for iterative requests, e.g. "now change the year".

@@ -1,7 +1,8 @@
 import { expect } from 'chai';
+import type { SimplifiedSchema } from '@mongodb-js/mongodb-schema';
 import { flattenSchemaToObject } from './util';
 
-const mockSchema = {
+const mockSchema: SimplifiedSchema = {
   _id: {
     types: [
       {

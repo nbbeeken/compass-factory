@@ -1,4 +1,5 @@
 import ip from 'ipaddr.js';
+import { toError } from '@mongodb-js/compass-events';
 import type {
   AtlasAdminApiService,
   AtlasClusterState,
@@ -305,7 +306,7 @@ export async function debugConnection(
         ? error.code
         : undefined;
     track('Atlas Connection Troubleshooting Failed', {
-      error_name: (error as Error).name,
+      error_name: toError(error).name,
       error_code:
         typeof code === 'string' || typeof code === 'number' ? code : undefined,
     });

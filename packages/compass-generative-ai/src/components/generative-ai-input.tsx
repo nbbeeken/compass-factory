@@ -408,6 +408,7 @@ function GenerativeAIInput({
 
   useEffect(() => {
     // When unmounting, ensure we cancel any ongoing requests.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- value ref, not a DOM ref: we want the latest onCancelRequest at unmount
     return () => onCancelRequestRef.current?.();
   }, [onCancelRequestRef]);
 

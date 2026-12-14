@@ -10,7 +10,7 @@ type AttemptState = {
   controller: AbortController;
   promise: Promise<void>;
   resolve: () => void;
-  reject: (reason?: any) => void;
+  reject: (reason?: unknown) => void;
 };
 
 export type AtlasOptInState = {
@@ -296,7 +296,7 @@ export const openOptInModal = ({ isCloudOptIn }: { isCloudOptIn: boolean }) => {
 };
 
 export const closeOptInModal = (
-  reason?: any
+  reason?: unknown
 ): GenAIAtlasOptInThunkAction<void> => {
   return (dispatch) => {
     dispatch(cancelOptIn(reason));
@@ -304,7 +304,9 @@ export const closeOptInModal = (
   };
 };
 
-export const cancelOptIn = (reason?: any): GenAIAtlasOptInThunkAction<void> => {
+export const cancelOptIn = (
+  reason?: unknown
+): GenAIAtlasOptInThunkAction<void> => {
   return (dispatch, getState) => {
     // Can't cancel opt in after the flow was finished indicated by current
     // attempt id being set to null.

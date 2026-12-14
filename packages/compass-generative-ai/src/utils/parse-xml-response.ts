@@ -59,7 +59,7 @@ export async function parseXmlToJsonResponse(
         return;
       }
       try {
-        const tagValue = await parse(value, {
+        const tagValue: unknown = await parse(value, {
           mode: ParseMode.Loose,
         });
         if (

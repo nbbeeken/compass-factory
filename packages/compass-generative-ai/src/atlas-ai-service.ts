@@ -534,7 +534,7 @@ export class AtlasAiService {
 
   private async generateQueryUsingChatbot<T>(
     message: AiQueryPrompt,
-    validateFn: (res: any) => asserts res is T,
+    validateFn: (res: unknown) => asserts res is T,
     options: {
       signal: AbortSignal;
       type: 'find' | 'aggregate';

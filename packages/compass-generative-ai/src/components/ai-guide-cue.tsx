@@ -13,7 +13,7 @@ export type AIGuideCueProps = Omit<
   title?: string;
   description?: string;
   showGuideCue: boolean;
-  onCloseGuideCue(): void;
+  onCloseGuideCue: () => void;
 };
 
 export const AIGuideCue = ({
