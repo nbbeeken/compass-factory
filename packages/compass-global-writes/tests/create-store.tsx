@@ -30,8 +30,8 @@ const atlasService = {
   cloudEndpoint: (p: string) => {
     return `https://example.com/${p}`;
   },
-  authenticatedFetch: (url: RequestInfo | URL) => {
-    if (url.toString().endsWith('nds/clusters/Project0/Cluster0')) {
+  authenticatedFetch: (url: string) => {
+    if (url.endsWith('nds/clusters/Project0/Cluster0')) {
       return Promise.resolve({
         status: 200,
         // eslint-disable-next-line @typescript-eslint/require-await

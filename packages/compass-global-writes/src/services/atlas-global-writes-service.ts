@@ -63,27 +63,30 @@ export type AtlasShardKey = {
 };
 
 function assertDataIsClusterDetailsApiResponse(
-  data: any
+  data: unknown
 ): asserts data is ClusterDetailsApiResponse {
-  if (!Array.isArray(data?.geoSharding?.managedNamespaces)) {
+  const candidate = data as Partial<ClusterDetailsApiResponse> | undefined;
+  if (!Array.isArray(candidate?.geoSharding?.managedNamespaces)) {
     throw new Error(
       'Invalid cluster details API response geoSharding.managedNamespaces'
     );
   }
-  if (typeof data?.geoSharding?.customZoneMapping !== 'object') {
+  if (typeof candidate?.geoSharding?.customZoneMapping !== 'object') {
     throw new Error(
       'Invalid cluster details API response geoSharding.customZoneMapping'
     );
   }
-  if (!Array.isArray(data?.replicationSpecList)) {
+  if (!Array.isArray(candidate?.replicationSpecList)) {
     throw new Error('Invalid cluster details API response replicationSpecList');
   }
 }
 
 function assertDataIsAutomationAgentDeploymentStatusApiResponse(
-  data: any
+  data: unknown
 ): asserts data is AutomationAgentDeploymentStatusApiResponse {
-  if (!Array.isArray(data?.automationStatus?.processes)) {
+  const candidate = data as
+    Partial<AutomationAgentDeploymentStatusApiResponse> | undefined;
+  if (!Array.isArray(candidate?.automationStatus?.processes)) {
     throw new Error(
       'Invalid automation agent deployment status API response automationStatus.processes'
     );
@@ -91,7 +94,7 @@ function assertDataIsAutomationAgentDeploymentStatusApiResponse(
 }
 
 function assertDataIsShardZonesApiResponse(
-  data: any
+  data: unknown
 ): asserts data is Record<string, ShardZoneMapping> {
   if (typeof data !== 'object') {
     throw new Error('Invalid shard zones API response');
