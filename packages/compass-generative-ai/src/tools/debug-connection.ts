@@ -300,9 +300,14 @@ export async function debugConnection(
         : {}),
     };
   } catch (error) {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? error.code
+        : undefined;
     track('Atlas Connection Troubleshooting Failed', {
       error_name: (error as Error).name,
-      error_code: (error as any).code,
+      error_code:
+        typeof code === 'string' || typeof code === 'number' ? code : undefined,
     });
     throw error;
   }
