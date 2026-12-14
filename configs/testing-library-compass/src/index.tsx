@@ -233,9 +233,7 @@ class InMemoryPreferencesAccess
   extends ReadOnlyPreferenceAccess
   implements PreferencesAccess
 {
-  private listeners: Partial<
-    Record<keyof AllPreferences, ((value: unknown) => void)[]>
-  > = {};
+  private listeners: Record<string, ((val: any) => void)[]> = {};
   constructor(initialPreferences?: Partial<AllPreferences>) {
     super(initialPreferences);
   }
@@ -244,30 +242,28 @@ class InMemoryPreferencesAccess
       ...this.getPreferences(),
     };
     await this['_preferences'].savePreferences(attributes);
-    for (const [key, value] of Object.entries(attributes) as [
-      keyof AllPreferences,
-      unknown,
-    ][]) {
-      const listeners = this.listeners[key];
-      if (initialPreferences[key] !== value && listeners) {
-        for (const listener of listeners) {
+    for (const [key, value] of Object.entries(attributes)) {
+      if (
+        (initialPreferences as any)[key] !== value &&
+        this.listeners[key] &&
+        this.listeners[key].length > 0
+      ) {
+        for (const listener of this.listeners[key]) {
           listener(value);
         }
       }
     }
     return this.getPreferences();
   }
-  onPreferenceValueChanged<K extends keyof AllPreferences>(
-    preferenceName: K,
-    cb: (value: AllPreferences[K]) => void
+  onPreferenceValueChanged(
+    key: keyof AllPreferences,
+    cb: (value: any) => void
   ): () => void {
-    const key: keyof AllPreferences = preferenceName;
-    // Listeners are only ever called with the value of their own key
-    const listener = cb as (value: unknown) => void;
-    (this.listeners[key] ??= []).push(listener);
+    this.listeners[key] ??= [];
+    this.listeners[key].push(cb);
     return () => {
-      this.listeners[key] = this.listeners[key]?.filter((fn) => {
-        return fn !== listener;
+      this.listeners[key] = this.listeners[key].filter((fn) => {
+        return fn !== cb;
       });
     };
   }
@@ -692,21 +688,21 @@ function createPluginWrapper<
   initialPluginProps?: Props,
   ReactTestingLibraryWrapper: ComponentWithChildren = EmptyWrapper
 ) {
-  const ref: { current: PluginContext } = { current: {} as PluginContext };
-  function ComponentWithProvider({
-    children,
-    ...props
-  }: {
-    children?: React.ReactNode;
-  }) {
+  const ref: { current: PluginContext } = { current: {} as any };
+  function ComponentWithProvider({ children, ...props }: any) {
     // We're breaking the rules of hooks on purpose here to expose the ref
     // outside of the render
     // eslint-disable-next-line react-hooks/immutability
     const plugin = (ref.current = Plugin.useActivate(
-      initialPluginProps ?? ({} as Props)
+      initialPluginProps ?? ({} as any)
     ));
     return (
-      <Provider store={plugin.store} context={plugin.context}>
+      <Provider
+        // Plugin stores are untyped in app-registry; every plugin rendered
+        // through this helper is expected to have a redux store
+        store={plugin.store as React.ComponentProps<typeof Provider>['store']}
+        context={plugin.context}
+      >
         <ReactTestingLibraryWrapper {...props}>
           {children}
         </ReactTestingLibraryWrapper>
@@ -717,10 +713,7 @@ function createPluginWrapper<
 }
 
 export type RenderPluginWithConnectionsResult<
-  T extends Pick<
-    CompassPluginComponent<never, never, CompassPlugin>,
-    'useActivate'
-  >,
+  T extends CompassPluginComponent<any, any, any>,
 > = RenderWithConnectionsResult & {
   plugin: ReturnType<T['useActivate']>;
 };
@@ -847,7 +840,7 @@ function createPluginTestHelpers<
           initialProps: {
             ...defaultInitialPluginProps,
             ...initialProps,
-          } as Props,
+          } as any,
         }
       );
       return {
@@ -876,7 +869,7 @@ function createPluginTestHelpers<
           initialProps: {
             ...defaultInitialPluginProps,
             ...initialProps,
-          } as Props,
+          } as any,
         }
       );
       return {

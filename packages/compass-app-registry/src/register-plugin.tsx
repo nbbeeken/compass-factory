@@ -37,15 +37,15 @@ class ActivateHelpersImpl {
    * will be added to the cleanup set and will be cleaned up when `cleanup` is
    * called
    */
-  on = (
+  on = <Args extends unknown[]>(
     emitter: {
-      on(evt: string, fn: (...args: any) => any): any;
-      removeListener(evt: string, fn: (...args: any) => any): any;
+      on(evt: string, fn: (...args: Args) => void): unknown;
+      removeListener(evt: string, fn: (...args: Args) => void): unknown;
     },
     evt: string,
-    fn: (...args: any) => any
+    fn: (...args: Args) => unknown
   ) => {
-    const voidFn = (...args: any) => void fn(...args);
+    const voidFn = (...args: Args) => void fn(...args);
     emitter.on(evt, voidFn);
     this.addCleanup(() => {
       emitter.removeListener(evt, voidFn);
@@ -97,7 +97,8 @@ function LegacyRefluxProvider({
 
   React.useEffect(() => {
     const unsubscribe = storeRef.current.listen?.(
-      (updatedState: Readonly<any>) => setState({ ...updatedState }),
+      (updatedState: Readonly<Record<string, unknown>>) =>
+        setState({ ...updatedState }),
       null
     );
     return () => unsubscribe?.();
@@ -180,18 +181,19 @@ const kLocator = Symbol('CompassServiceLocatorFunction');
  * appropriate context. Every service locator function in the application should
  * be created with this method.
  */
-export function createServiceLocator<
-  T extends (this: any, ...args: any[]) => any,
->(fn: T, name = fn.name): T {
+export function createServiceLocator<T extends (...args: never[]) => unknown>(
+  fn: T,
+  name = fn.name
+): T {
   return Object.assign(
-    function (this: any, ...args: any[]) {
+    function (this: unknown, ...args: Parameters<T>): unknown {
       if (!serviceLocationInProgress) {
         throw new Error(
           `Using service locator function "${name}" outside of the service location lifecycle. ` +
             `Make sure that service locator function is passed as a second argument to the registerCompassPlugin method and is not used directly in a React render method.`
         );
       }
-      return fn.call(this, ...args);
+      return fn.apply(this, args);
     },
     { [kLocator]: true }
   ) as unknown as T;
@@ -204,11 +206,11 @@ export function createServiceLocator<
  * function to allow usage of serviceLocator functions in providers outside of
  * the usual compass plugin "activate" lifecycle.
  */
-export function createServiceProvider<T extends React.FunctionComponent<any>>(
-  fn: T
-): T {
+export function createServiceProvider<P>(
+  fn: React.FunctionComponent<P>
+): React.FunctionComponent<P> {
   const displayName = `ServiceProvider(${fn.displayName ?? fn.name})`;
-  const Provider = function (props: React.ComponentProps<T>) {
+  const Provider = function (props: P) {
     let content: React.ReactNode;
     try {
       serviceLocationInProgress = true;
@@ -219,10 +221,10 @@ export function createServiceProvider<T extends React.FunctionComponent<any>>(
     return <>{content}</>;
   };
   Provider.displayName = displayName;
-  return Provider as T;
+  return Provider;
 }
 
-function isServiceLocator(val: any): boolean {
+function isServiceLocator(val: unknown): boolean {
   return Object.prototype.hasOwnProperty.call(val, kLocator);
 }
 
@@ -452,7 +454,10 @@ export function registerCompassPlugin<
     }
 
     return (
-      <LegacyRefluxProvider store={store} actions={actions}>
+      <LegacyRefluxProvider
+        store={store as Partial<RefluxStore>}
+        actions={actions}
+      >
         <Component {...props}></Component>
       </LegacyRefluxProvider>
     );
@@ -485,7 +490,7 @@ export function registerCompassPlugin<
         mockServices,
         ...options,
       };
-      function MockPluginWithContext(props: T) {
+      function MockPluginWithContext(props: React.PropsWithChildren<T>) {
         const isTopLevelProvider = useIsTopLevelProvider();
         const hasCustomAppRegistries =
           !!mockServices.localAppRegistry || !!mockServices.globalAppRegistry;
@@ -501,29 +506,33 @@ export function registerCompassPlugin<
             {shouldRenderRegistryProviders ? (
               <GlobalAppRegistryContext.Provider value={globalAppRegistry}>
                 <AppRegistryProvider localAppRegistry={localAppRegistry}>
-                  <Plugin {...(props as any)}></Plugin>
+                  <Plugin {...props}></Plugin>
                 </AppRegistryProvider>
               </GlobalAppRegistryContext.Provider>
             ) : (
-              <Plugin {...(props as any)}></Plugin>
+              <Plugin {...props}></Plugin>
             )}
           </MockOptionsContext.Provider>
         );
       }
-      return Object.assign(MockPluginWithContext, {
-        displayName: config.name,
-        useActivate: (props: T): A => {
-          return useCompassPluginActivate(
-            config,
-            services,
-            props,
-            mockOptions
-          ) as A;
-        },
-        withMockServices() {
-          return MockPluginWithContext as any;
-        },
-      });
+      const MockPlugin: CompassPluginComponent<T, S, A> = Object.assign(
+        MockPluginWithContext,
+        {
+          displayName: config.name,
+          useActivate: (props: T): A => {
+            return useCompassPluginActivate(
+              config,
+              services,
+              props,
+              mockOptions
+            ) as A;
+          },
+          withMockServices() {
+            return MockPlugin;
+          },
+        }
+      );
+      return MockPlugin;
     },
   });
 }
