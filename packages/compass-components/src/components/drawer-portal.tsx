@@ -16,6 +16,7 @@ import {
 import { css, cx } from '@leafygreen-ui/emotion';
 import { isEqual } from 'lodash';
 import { BaseFontSize, fontWeights } from '@leafygreen-ui/tokens';
+import { getNodeTextContent } from '@leafygreen-ui/lib';
 import { useSyncStateOnPropChange } from '../hooks/use-sync-state-on-prop-change';
 import { rafraf } from '../utils/rafraf';
 import { useInitialValue } from '../hooks/use-initial-value';
@@ -447,7 +448,7 @@ export const DrawerAnchor: React.FunctionComponent<{
         // Determine what action this button triggers
         const label = button.getAttribute('aria-label');
         const clickedToolbarItem = toolbarData.find(
-          (item) => item.label === label
+          (item) => getNodeTextContent(item.label) === label
         );
         const isCloseButton = label === 'Close drawer';
 
@@ -565,7 +566,8 @@ export const DrawerAnchor: React.FunctionComponent<{
           }
 
           const button = drawerEl.querySelector<HTMLButtonElement>(
-            `button[aria-label="${item.label}"]`
+            // Toolbar buttons derive their aria-label from the label text
+            `button[aria-label="${getNodeTextContent(item.label)}"]`
           );
           if (button) {
             nodes[item.id] = button;
