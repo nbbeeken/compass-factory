@@ -19,6 +19,10 @@ module.exports = {
     {
       files: ['**/*.ts'],
       rules: {
+        // The whole package is test code, see the test overrides in
+        // @mongodb-js/eslint-config-compass
+        '@typescript-eslint/no-explicit-any': 'off',
+        '@typescript-eslint/no-unsafe-argument': 'off',
         'no-console': 0,
         'no-restricted-globals': ['error', ...browserOnlyGlobals],
       },

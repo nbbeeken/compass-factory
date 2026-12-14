@@ -128,6 +128,13 @@ const testJsOverrides = {
   },
 };
 
+// Tests stub large interfaces with partial objects all the time. Typing those
+// stubs only trades `any` for `as unknown as X`, which is no safer.
+const testTypeSafetyRules = {
+  '@typescript-eslint/no-explicit-any': 'off',
+  '@typescript-eslint/no-unsafe-argument': 'off',
+};
+
 const testTsOverrides = {
   files: [
     '**/*.spec.ts',
@@ -137,11 +144,15 @@ const testTsOverrides = {
     '**/*.spec.mts',
     '**/*.test.mts',
     '**/test/**/*.ts',
+    '**/test/**/*.tsx',
+    '**/tests/**/*.ts',
+    '**/tests/**/*.tsx',
   ],
   rules: {
     ...common.testRules,
     ...extraTsRules,
     ...commonTestOverrides,
+    ...testTypeSafetyRules,
   },
 };
 
