@@ -76,7 +76,7 @@ export interface HadronShellSyntaxOptions {
  * @returns A serialized, human-readable and human-editable string.
  */
 export function objectToIdiomaticEJSON(
-  value: any,
+  value: unknown,
   options: HadronEJSONOptions = {}
 ): string {
   const serialized = EJSON.serialize(value, {
@@ -112,17 +112,25 @@ function base64ToUUIDString(base64: string): string {
   ].join('-');
 }
 
-function makeEJSONIdiomatic(value: any): void {
-  if (!value || typeof value !== 'object') return;
+type EJSONWrapper = {
+  $numberInt?: string;
+  $numberDouble?: string;
+  $date?: string | { $numberLong?: string };
+  $binary?: { subType?: string; base64?: string };
+};
 
-  for (const key of Object.keys(value)) {
-    const entry = value[key];
+function makeEJSONIdiomatic(value: unknown): void {
+  if (!value || typeof value !== 'object') return;
+  const record = value as Record<string, unknown>;
+
+  for (const key of Object.keys(record)) {
     // We are only interested in object-like values, skip everything else
-    if (typeof entry !== 'object' || entry === null) {
+    if (typeof record[key] !== 'object' || record[key] === null) {
       continue;
     }
+    const entry = record[key] as EJSONWrapper;
     if (entry.$numberInt) {
-      value[key] = +entry.$numberInt;
+      record[key] = +entry.$numberInt;
       continue;
     }
     if (entry.$numberDouble) {
@@ -132,14 +140,14 @@ function makeEJSONIdiomatic(value: any): void {
       ) {
         // EJSON can represent +/-Infinity or NaN values but JSON can't
         // (and -0 can be parsed from JSON but not serialized by JSON.stringify).
-        value[key] = +entry.$numberDouble;
+        record[key] = +entry.$numberDouble;
       }
       continue;
     }
-    if (entry.$date && entry.$date.$numberLong) {
-      const number = entry.$date.$numberLong;
+    if (typeof entry.$date === 'object' && entry.$date.$numberLong) {
+      const number = +entry.$date.$numberLong;
       if (number >= 0 && number <= maxFourYearDate) {
-        entry.$date = new Date(+number).toISOString();
+        entry.$date = new Date(number).toISOString();
       }
     }
     // Convert Binary subtype 04 (UUID) to $uuid format for better readability
@@ -150,7 +158,7 @@ function makeEJSONIdiomatic(value: any): void {
     ) {
       const uuidString = base64ToUUIDString(entry.$binary.base64);
       if (uuidString) {
-        value[key] = { $uuid: uuidString };
+        record[key] = { $uuid: uuidString };
         continue;
       }
     }

@@ -282,6 +282,8 @@ export class Document extends EventEmitter<
     ) {
       return JSON.stringify(element.generateObject());
     }
+    // Arrays and objects are handled above, leaf BSON values stringify well
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string
     return String(element.value);
   }
 

@@ -1,3 +1,4 @@
+import type { Int32 } from 'bson';
 import { fieldStringLen } from '../utils';
 import StandardEditor from './standard';
 
@@ -14,7 +15,7 @@ export default class Int32Editor extends StandardEditor {
    */
   size(): number {
     return fieldStringLen(
-      (this.element.currentValue as any as number).valueOf()
+      (this.element.currentValue as Int32 | number).valueOf()
     );
   }
 }

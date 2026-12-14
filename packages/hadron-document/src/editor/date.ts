@@ -90,7 +90,7 @@ export default class DateEditor extends StandardEditor {
   _formattedValue(): string {
     // BSON Date are uint64_t ms, JS Date only supports float64 ms,
     // so some valid BSON Dates are not representable in JS.
-    const date = new Date(this.element.currentValue as any);
+    const date = new Date(this.element.currentValue as string | Date);
     try {
       return date.toISOString().replace('Z', '+00:00');
     } catch {
