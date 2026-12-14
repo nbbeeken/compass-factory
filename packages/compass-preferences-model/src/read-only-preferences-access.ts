@@ -38,7 +38,10 @@ export class ReadOnlyPreferenceAccess implements PreferencesAccess {
 
   // Not used, but we extend this interface elsewhere so need to provide those
   // for types
-  onPreferenceValueChanged(_key: any, _cb: (value: any) => void) {
+  onPreferenceValueChanged<K extends keyof AllPreferences>(
+    _key: K,
+    _cb: (value: AllPreferences[K]) => void
+  ) {
     return () => {
       // noop
     };

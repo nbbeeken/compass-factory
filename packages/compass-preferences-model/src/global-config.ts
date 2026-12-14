@@ -43,7 +43,8 @@ async function loadGlobalPreferences(
     try {
       file = await fs.readFile(filename, 'utf8');
       break;
-    } catch (error: any) {
+    } catch (err) {
+      const error = err as NodeJS.ErrnoException | undefined;
       log[error?.code === 'ENOENT' ? 'info' : 'warn'](
         mongoLogId(1_001_000_153),
         'preferences',
@@ -127,16 +128,16 @@ function parseCliArgs(argv: string[]): unknown {
       options: Object.keys(result),
     }
   );
-  if (result._.length > 0) {
+  const { _: positionalArguments, ...options } = result;
+  if (positionalArguments.length > 0) {
     // Pick a nicer name than '_' for usage in the rest of the preferences code.
-    result.positionalArguments = result._;
+    options.positionalArguments = positionalArguments;
   }
-  delete (result as any)._;
-  for (const key of Object.keys(result)) {
+  for (const key of Object.keys(options)) {
     // Remove command line flags added by the Windows .exe installer.
-    if (key.startsWith('squirrel')) delete (result as any)[key];
+    if (key.startsWith('squirrel')) delete options[key];
   }
-  return result;
+  return options;
 }
 
 function validatePreferences(
@@ -174,7 +175,9 @@ function validatePreferences(
     const value = process ? process(rawValue, error) : rawValue;
 
     try {
-      obj[key] = allPreferencesProps[key].validator.parse(value) as any;
+      // TS cannot correlate the per-key validator output with obj[key]
+      (obj as Record<string, unknown>)[key] =
+        allPreferencesProps[key].validator.parse(value);
     } catch (e) {
       // Show the first error
       error(`${key}: ${(e as z.ZodError).issues[0].message}`);

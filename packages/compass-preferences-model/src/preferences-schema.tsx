@@ -208,8 +208,8 @@ export type DeriveValueFunction<T> = (
 ) => { value: T; state: PreferenceState };
 
 type SecretsConfiguration<T> = {
-  extract(original: T): { remainder: string; secrets: string };
-  merge(extracted: { remainder: string; secrets: string }): T;
+  extract: (original: T) => { remainder: string; secrets: string };
+  merge: (extracted: { remainder: string; secrets: string }) => T;
 };
 
 export type OmitFromHelp =
@@ -270,9 +270,13 @@ export type PreferenceDefinition<K extends keyof AllPreferences> = {
 
   validator: z.ZodType<AllPreferences[K], AllPreferences[K] | undefined>;
   type: PreferenceType<AllPreferences[K]>;
+  // Only plain `string` preferences: the persistent storage passes any stored
+  // string to `extract`, which a literal-union preference could not accept.
   secrets?: K extends keyof UserPreferences
     ? AllPreferences[K] extends string
-      ? SecretsConfiguration<AllPreferences[K]>
+      ? string extends AllPreferences[K]
+        ? SecretsConfiguration<string>
+        : undefined
       : undefined
     : undefined;
 };
@@ -1112,8 +1116,11 @@ export const storedUserPreferencesProps: Required<{
       merge({ remainder, secrets }) {
         return proxyOptionsToProxyPreference(
           mergeProxySecrets({
-            ...JSON.parse(remainder),
-            secrets: JSON.parse(secrets),
+            ...(JSON.parse(remainder) as Omit<
+              ReturnType<typeof extractProxySecrets>,
+              'secrets'
+            >),
+            secrets: JSON.parse(secrets) as string,
           })
         );
       },

@@ -40,7 +40,7 @@ export class PersistentStorage implements PreferencesStorage {
       this.preferences = await this.readPreferences();
     } catch (e) {
       if (
-        (e as any).code === 'ENOENT' || // First time user
+        (e as NodeJS.ErrnoException).code === 'ENOENT' || // First time user
         e instanceof SyntaxError // Invalid json
       ) {
         // Create the file for the first time
@@ -59,7 +59,7 @@ export class PersistentStorage implements PreferencesStorage {
       if (copy[key]) {
         // The PreferenceDefinition typing ensures that only string properties can be encrypted
         const { remainder, secrets } = extract(copy[key] as string);
-        (copy as any)[key] = JSON.stringify({
+        (copy as Record<string, unknown>)[key] = JSON.stringify({
           remainder,
           secrets: this.getSafeStorage()
             .encryptString(secrets)
@@ -76,8 +76,11 @@ export class PersistentStorage implements PreferencesStorage {
     });
     for (const [key, { merge }] of listEncryptedStoredPreferences()) {
       if (copy[key]) {
-        const { remainder, secrets } = JSON.parse(copy[key] as string);
-        (copy as any)[key] = merge({
+        const { remainder, secrets } = JSON.parse(copy[key] as string) as {
+          remainder: string;
+          secrets: string;
+        };
+        (copy as Record<string, unknown>)[key] = merge({
           remainder,
           secrets: this.getSafeStorage().decryptString(
             Buffer.from(secrets, 'base64')
