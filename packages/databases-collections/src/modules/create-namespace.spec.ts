@@ -3,12 +3,14 @@ import sinon from 'sinon';
 import type { Binary } from 'bson';
 import { UUID } from 'bson';
 import { createNoopTrack } from '@mongodb-js/compass-telemetry/provider';
+import type { CreateNamespaceServices } from '../stores/create-namespace';
 import reducer, {
   type OpenAction,
   INITIAL_STATE,
   clearError,
   close,
   handleError,
+  createNamespace,
   handleFLE2Options,
   kmsProvidersRetrieved,
   open,
@@ -26,20 +28,14 @@ describe('create collection module', function () {
     });
 
     it('reduces OpenAction and CloseAction', function () {
-      let storeAction: OpenAction = {} as OpenAction;
-      open('1')(
-        (action: any) => {
-          storeAction = action;
-        },
-        () => INITIAL_STATE,
-        {
-          track: createNoopTrack(),
-          connections: {
-            getConnectionById: () => ({ info: { id: 'TEST' } }),
-          },
-        } as any
+      const dispatch = sinon.stub();
+      open('1')(dispatch, () => INITIAL_STATE, {
+        track: createNoopTrack(),
+      } as Partial<CreateNamespaceServices> as CreateNamespaceServices);
+      const state = reducer(
+        undefined,
+        dispatch.firstCall.args[0] as OpenAction
       );
-      const state = reducer(undefined, storeAction);
       expect(state).to.deep.equal({
         ...INITIAL_STATE,
         connectionId: '1',
@@ -52,21 +48,15 @@ describe('create collection module', function () {
     });
 
     it('reduces OpenAction for a collection', function () {
-      let storeAction: OpenAction = {} as OpenAction;
+      const dispatch = sinon.stub();
       // opening this modal for creating a collection requires passing dbName
-      open('1', 'db')(
-        (action: any) => {
-          storeAction = action;
-        },
-        () => INITIAL_STATE,
-        {
-          track: createNoopTrack(),
-          connections: {
-            getConnectionById: () => ({ info: { id: 'TEST' } }),
-          },
-        } as any
+      open('1', 'db')(dispatch, () => INITIAL_STATE, {
+        track: createNoopTrack(),
+      } as Partial<CreateNamespaceServices> as CreateNamespaceServices);
+      const state = reducer(
+        undefined,
+        dispatch.firstCall.args[0] as OpenAction
       );
-      const state = reducer(undefined, storeAction);
       expect(state).to.deep.equal({
         ...INITIAL_STATE,
         connectionId: '1',
@@ -142,7 +132,7 @@ describe('create collection module', function () {
   });
 
   describe('#handleFLE2Options', function () {
-    let ds: { createDataKey: sinon.SinonStub<any[], Promise<Binary>> };
+    let ds: { createDataKey: sinon.SinonStub<unknown[], Promise<Binary>> };
     let uuid: Binary;
 
     beforeEach(function () {
@@ -223,6 +213,61 @@ describe('create collection module', function () {
       } catch (err) {
         expect((err as Error).message).to.equal('createDataKey failed');
       }
+    });
+  });
+
+  describe('#createNamespace', function () {
+    let openCollectionWorkspace: sinon.SinonStub;
+    let services: CreateNamespaceServices;
+
+    beforeEach(function () {
+      openCollectionWorkspace = sinon.stub();
+      services = {
+        connections: {
+          getDataServiceForConnection: () => ({
+            createCollection: sinon.stub().resolves(),
+          }),
+          getConnectionById: () => ({
+            info: {
+              id: '1',
+              atlasMetadata: { supports: { globalWrites: true } },
+            },
+          }),
+        },
+        globalAppRegistry: { emit: sinon.stub() },
+        logger: { debug: sinon.stub() },
+        track: createNoopTrack(),
+        workspaces: { openCollectionWorkspace },
+      } as unknown as CreateNamespaceServices;
+    });
+
+    async function createCollectionIn(databaseName: string) {
+      await createNamespace({ collection: 'coll', options: {} })(
+        sinon.stub(),
+        () => ({ ...INITIAL_STATE, connectionId: '1', databaseName }),
+        services
+      );
+    }
+
+    it('opens the global writes tab when the cluster supports it', async function () {
+      await createCollectionIn('db');
+      expect(openCollectionWorkspace).to.have.been.calledOnceWith(
+        '1',
+        'db.coll',
+        {
+          newTab: true,
+          initialSubtab: 'GlobalWrites',
+        }
+      );
+    });
+
+    it('does not open the global writes tab for special namespaces', async function () {
+      await createCollectionIn('admin');
+      expect(openCollectionWorkspace).to.have.been.calledOnceWith(
+        '1',
+        'admin.coll',
+        { newTab: true, initialSubtab: undefined }
+      );
     });
   });
 });

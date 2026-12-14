@@ -409,7 +409,7 @@ export const createNamespace = (
 
       // For special namespaces (admin, local, config), we do not want
       // to navigate user to the global-writes tab if it's supported.
-      const isSpecialNS = toNS(namespace).isSpecial;
+      const isSpecialNS = toNS(namespace).specialish;
       const isGlobalWritesSupported =
         connectionInfo && connectionSupports(connectionInfo, 'globalWrites');
       workspaces.openCollectionWorkspace(connectionId, namespace, {
