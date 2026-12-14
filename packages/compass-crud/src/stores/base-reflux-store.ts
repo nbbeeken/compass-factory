@@ -8,7 +8,7 @@ export abstract class BaseRefluxStore<Options> implements StoreDefinition {
   // @types/reflux marks bindContext as required and loses the unsubscribe
   // function return type
   declare listen: (
-    callback: (...args: any[]) => void,
+    callback: (...args: never[]) => void,
     bindContext?: unknown
   ) => () => void;
 
