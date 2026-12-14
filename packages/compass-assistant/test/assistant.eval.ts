@@ -30,7 +30,7 @@ export type SimpleEvalCase = {
     | 'proactive-performance-insights'
     | 'general-network-error'
     | 'oidc'
-    | 'tsl-ssl'
+    | 'tls-ssl'
     | 'ssl'
     | 'model-data'
     | 'aggregation-pipeline'

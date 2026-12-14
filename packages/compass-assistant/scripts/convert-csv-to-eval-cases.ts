@@ -27,7 +27,7 @@ const interactionTypeTags = {
   OIDC: 'oidc',
   TLS: 'tls-ssl',
   SSL: 'tls-ssl',
-};
+} satisfies Record<string, SimpleEvalCase['tags'][number]>;
 
 function escapeString(str: string): string {
   return str
@@ -152,7 +152,7 @@ async function convertCSVToEvalCases() {
       for (const tag of Object.keys(interactionTypeTags)) {
         if (interactionType.includes(tag)) {
           tags.push(
-            interactionTypeTags[tag as keyof typeof interactionTypeTags] as any
+            interactionTypeTags[tag as keyof typeof interactionTypeTags]
           );
         }
       }
