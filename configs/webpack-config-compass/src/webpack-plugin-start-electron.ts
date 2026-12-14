@@ -207,7 +207,7 @@ export class WebpackPluginStartElectron {
       // We are in the raw mode and have to handle some default keys ourselves
       if (str === /* ctrl+c */ '\x03') {
         this.electronProcess?.kill('SIGINT');
-        (process as any).emit('SIGINT');
+        process.emit('SIGINT');
         return;
       }
 
