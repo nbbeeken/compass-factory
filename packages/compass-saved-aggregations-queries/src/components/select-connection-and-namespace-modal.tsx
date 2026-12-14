@@ -39,7 +39,7 @@ type AsyncItemsSelectProps = {
   items: string[];
   isLoading: boolean;
   selectedItem: string | null;
-  onChange(item: string): void;
+  onChange: (item: string) => void;
 };
 
 const AsyncItemsSelect: React.FunctionComponent<AsyncItemsSelectProps> = ({
@@ -72,7 +72,7 @@ const AsyncItemsSelect: React.FunctionComponent<AsyncItemsSelectProps> = ({
 type ConnectionSelectProps = {
   items: OpenItemState['connections'];
   selectedItem: string | null;
-  onChange(item: string): void;
+  onChange: (item: string) => void;
 };
 
 const mapConnectionState: MapStateToProps<
@@ -208,9 +208,9 @@ type SelectConnectionAndNamespaceModal = {
   showConnectionSelect: boolean;
   isSubmitDisabled: boolean;
   updateItemNamespace: boolean;
-  onSubmit(): void;
-  onClose(): void;
-  onUpdateNamespaceChecked(checked: boolean): void;
+  onSubmit: () => void;
+  onClose: () => void;
+  onUpdateNamespaceChecked: (checked: boolean) => void;
 };
 
 const SelectConnectionAndNamespaceModal: React.FunctionComponent<
