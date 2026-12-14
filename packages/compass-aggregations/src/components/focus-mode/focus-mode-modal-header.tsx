@@ -334,10 +334,14 @@ export const FocusModeModalHeader: React.FunctionComponent<
           className={menuStyles}
           open={menuOpen}
           setOpen={setMenuOpen}
-          trigger={({ onClick, children }: any) => {
+          trigger={({
+            children,
+            ...triggerProps
+          }: React.ComponentPropsWithRef<'button'>) => {
             return (
               <div className={controlContainerStyles}>
                 <Button
+                  {...triggerProps}
                   data-testid="add-stage-menu-button"
                   size="xsmall"
                   leftGlyph={
@@ -354,7 +358,6 @@ export const FocusModeModalHeader: React.FunctionComponent<
                       glyph="CaretDown"
                     ></Icon>
                   }
-                  onClick={onClick}
                 >
                   Add stage
                 </Button>
