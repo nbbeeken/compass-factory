@@ -129,12 +129,12 @@ export function activatePlugin(
     'open-query-export-to-language',
     (
       queryStrings: Omit<Partial<QueryExpression>, 'exportMode'>,
-      exportMode = 'Query'
+      exportMode: unknown = 'Query'
     ) => {
       if (!isValidExportMode(exportMode) || exportMode === 'Pipeline') {
         throw new Error(
           exportMode
-            ? `Export mode "${exportMode}" is not a valid export mode value for query export`
+            ? `Export mode ${JSON.stringify(exportMode)} is not a valid export mode value for query export`
             : 'Export mode must be provided with the type of query you want to export to.'
         );
       }
