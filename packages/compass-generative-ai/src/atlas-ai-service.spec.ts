@@ -10,6 +10,8 @@ import {
   AtlasAiService,
   THREAD_INACTIVITY_TIMEOUT_MS,
   type GenerativeAiInput,
+  validateAIAggregationResponse,
+  validateAIQueryResponse,
 } from './atlas-ai-service';
 
 const ATLAS_USER = {
@@ -1044,5 +1046,31 @@ describe('AtlasAiService', function () {
         });
       });
     }
+  });
+});
+
+describe('validateAIQueryResponse', function () {
+  it('rejects a response without a query', function () {
+    expect(() =>
+      validateAIQueryResponse({
+        content: { aggregation: { pipeline: '[]' } },
+      })
+    ).to.throw('Unexpected response: expected query to be an object');
+  });
+
+  it('rejects a response with a null query', function () {
+    expect(() =>
+      validateAIQueryResponse({
+        content: { query: null, aggregation: { pipeline: '[]' } },
+      })
+    ).to.throw('Unexpected response: expected query to be an object');
+  });
+});
+
+describe('validateAIAggregationResponse', function () {
+  it('rejects a missing response', function () {
+    expect(() => validateAIAggregationResponse(undefined)).to.throw(
+      'Unexpected response: expected content to be an object'
+    );
   });
 });
