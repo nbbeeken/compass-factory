@@ -1,4 +1,4 @@
-import { ObjectId, Decimal128 } from 'bson';
+import { ObjectId, Decimal128, Int32, Long } from 'bson';
 import { expect } from 'chai';
 import { inValueRange } from './';
 
@@ -362,6 +362,85 @@ describe('inValueRange [Util]', function () {
       expect(
         inValueRange(query, { value: Decimal128.fromString('1.6'), dx: 0 })
       ).to.equal('no');
+    });
+  });
+
+  describe('numeric ordering of non-number types', function () {
+    it('detect a match for a binned date range', function () {
+      query = {
+        $gte: new Date('2012-01-01'),
+        $lt: new Date('2012-01-03'),
+      };
+
+      expect(
+        inValueRange(query, {
+          value: new Date('2012-01-01'),
+          dx: 24 * 60 * 60 * 1000,
+        })
+      ).to.equal('yes');
+      expect(
+        inValueRange(query, {
+          value: new Date('2012-01-02'),
+          dx: 2 * 24 * 60 * 60 * 1000,
+        })
+      ).to.equal('partial');
+    });
+
+    it('compare Long values numerically', function () {
+      query = { $gte: Long.fromNumber(9), $lte: Long.fromNumber(10) };
+
+      expect(inValueRange(query, { value: Long.fromNumber(10) })).to.equal(
+        'yes'
+      );
+      expect(inValueRange(query, { value: Long.fromNumber(100) })).to.equal(
+        'no'
+      );
+    });
+
+    it('compare Long values beyond the safe integer range exactly', function () {
+      query = { $gt: Long.fromString('9007199254740992') };
+
+      expect(
+        inValueRange(query, { value: Long.fromString('9007199254740993') })
+      ).to.equal('yes');
+    });
+
+    it('compare Decimal128 values numerically', function () {
+      query = {
+        $gte: Decimal128.fromString('9'),
+        $lte: Decimal128.fromString('10'),
+      };
+
+      expect(
+        inValueRange(query, { value: Decimal128.fromString('9.5') })
+      ).to.equal('yes');
+      expect(
+        inValueRange(query, { value: Decimal128.fromString('100') })
+      ).to.equal('no');
+    });
+
+    it('compare Int32 bson values with number bounds', function () {
+      query = { $gte: 9, $lte: 10 };
+
+      expect(inValueRange(query, { value: 10, bson: new Int32(10) })).to.equal(
+        'yes'
+      );
+    });
+
+    it('treat a bound that cannot be ordered numerically as not in range', function () {
+      query = { $gt: 'abc' };
+
+      expect(inValueRange(query, { value: 5 })).to.equal('no');
+      expect(inValueRange(query, { value: 5, dx: 1 })).to.equal('no');
+    });
+
+    it('treat a bound of a different type bracket as not in range', function () {
+      query = { $lt: new Date('2012-01-01') };
+
+      expect(inValueRange(query, { value: 5 })).to.equal('no');
+      expect(inValueRange(query, { value: new Date('2011-01-01') })).to.equal(
+        'yes'
+      );
     });
   });
 
