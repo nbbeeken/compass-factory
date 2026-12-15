@@ -74,7 +74,7 @@ describe('explain plan modal store', function () {
     { isCancelError = false }: { isCancelError?: boolean } = {}
   ) {
     const explain = sandbox.stub().callsFake(() => {
-      if ((explainPlan as Error).name) {
+      if (explainPlan instanceof Error) {
         return Promise.reject(explainPlan);
       }
       return Promise.resolve(explainPlan);

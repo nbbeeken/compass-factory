@@ -163,7 +163,7 @@
     "download": "hadron-build download",
     "evergreen-expansions": "hadron-build info --format=yaml --flatten > expansions.yml",
     "build-info": "hadron-build info",
-    "eslint": "eslint-compass",
+    "eslint": "eslint-compass --max-warnings=0",
     "prettier": "prettier-compass",
     "lint": "npm run eslint . && npm run prettier -- --check .",
     "depcheck": "depcheck",
