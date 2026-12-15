@@ -6,5 +6,6 @@ export type ExcludeYargsRequiredArgs<T extends Arguments<unknown>> = {
   ]: T[K];
 };
 
-export type BuilderCallbackParsedArgs<A extends (...args: any[]) => Argv<any>> =
-  ReturnType<ReturnType<A>['parseSync']>;
+export type BuilderCallbackParsedArgs<
+  A extends (...args: never[]) => Argv<unknown>,
+> = ReturnType<ReturnType<A>['parseSync']>;

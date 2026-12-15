@@ -1,3 +1,4 @@
+import type { Double } from 'bson';
 import TypeChecker from '@mongodb-js/hadron-type-checker';
 import { ElementEvents } from '../element-events';
 import type { BSONValue } from '../utils';
@@ -52,7 +53,7 @@ export default class DoubleEditor extends StandardEditor {
    * @returns {Number} The number of characters.
    */
   size(): number {
-    const currentValue = this.element.currentValue as any;
+    const currentValue = this.element.currentValue as Double | number | string;
     return fieldStringLen(
       // Not all values that will be checked here are bson types with a `value`
       // property, using valueOf is a more resilient way of getting the "native"

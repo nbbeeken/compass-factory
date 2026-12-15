@@ -8,10 +8,7 @@ import { bsonEqual } from './bson-equal';
  * @param  {Any}  value   the value to check
  * @return {Boolean}      whether or not value is included in field
  */
-export const hasDistinctValue = (
-  field: Record<string, unknown> | undefined,
-  value?: unknown
-) => {
+export const hasDistinctValue = (field: unknown, value?: unknown) => {
   // field not present, add primitive value
   if (field === undefined) {
     return false;
@@ -20,7 +17,7 @@ export const hasDistinctValue = (
   if (isPlainObject(field)) {
     if (has(field, '$in')) {
       // check if $in array contains the value
-      const inArray = field.$in as object;
+      const inArray = (field as { $in: unknown[] }).$in;
       return some(inArray, (other) => {
         return isEqualWith(value, other, bsonEqual);
       });

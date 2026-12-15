@@ -169,25 +169,33 @@ function extractEncryptedFieldsFromSchema(
       algorithm === 'AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic'
     );
   }
-  for (const [key, subschema] of Object.entries(schema?.properties ?? {})) {
-    const subfields = extractEncryptedFieldsFromSchema(subschema as Document);
+  const properties: Record<string, Document> = schema?.properties ?? {};
+  for (const [key, subschema] of Object.entries(properties)) {
+    const subfields = extractEncryptedFieldsFromSchema(subschema);
     ret = CSFLEEncryptedFieldsSetImpl.merge(ret, subfields.withPathPrefix(key));
   }
   return ret;
 }
 
+type EncryptedFieldQuery = { queryType?: string };
+type EncryptedFieldConfig = {
+  path: string;
+  queries?: EncryptedFieldQuery | EncryptedFieldQuery[];
+};
+
 // Fetch a list of encrypted fields from a QE EncryptedFieldConfig document.
 function extractEncryptedFieldsFromEncryptedFieldsConfig(
   encryptedFields: Document | undefined
 ): CSFLEEncryptedFieldsSetImpl {
-  const fields: any[] = encryptedFields?.fields ?? [];
+  const fields: EncryptedFieldConfig[] = encryptedFields?.fields ?? [];
   const ret = new CSFLEEncryptedFieldsSetImpl();
   for (const field of fields) {
-    const queries: any[] = Array.isArray(field.queries)
+    const queries = Array.isArray(field.queries)
       ? field.queries
       : [field.queries ?? {}];
-    const equalityQueryable = queries.some(({ queryType }) =>
-      ['equality', 'range', 'rangePreview'].includes(queryType)
+    const equalityQueryable = queries.some(
+      ({ queryType }) =>
+        !!queryType && ['equality', 'range', 'rangePreview'].includes(queryType)
     );
     ret.addField(field.path.split('.'), equalityQueryable);
   }
@@ -199,11 +207,12 @@ function extractEncrytedFieldFromAutoEncryptionOptions(
   ns: string,
   autoEncryption: AutoEncryptionOptions
 ): CSFLEEncryptedFieldsSetImpl {
+  const schema: Document | undefined = autoEncryption.schemaMap?.[ns];
+  const encryptedFieldsConfig: Document | undefined =
+    autoEncryption.encryptedFieldsMap?.[ns];
   return CSFLEEncryptedFieldsSetImpl.merge(
-    extractEncryptedFieldsFromSchema(autoEncryption.schemaMap?.[ns]),
-    extractEncryptedFieldsFromEncryptedFieldsConfig(
-      autoEncryption?.encryptedFieldsMap?.[ns]
-    )
+    extractEncryptedFieldsFromSchema(schema),
+    extractEncryptedFieldsFromEncryptedFieldsConfig(encryptedFieldsConfig)
   );
 }
 
@@ -211,8 +220,8 @@ function extractEncrytedFieldFromAutoEncryptionOptions(
 function extractEncryptedFieldsFromListCollectionsResult(
   options: CollectionInfo['options'] | undefined
 ): CSFLEEncryptedFieldsSetImpl {
-  const schema = options?.validator?.$jsonSchema;
-  const encryptedFieldsConfig = options?.encryptedFields;
+  const schema: Document | undefined = options?.validator?.$jsonSchema;
+  const encryptedFieldsConfig: Document | undefined = options?.encryptedFields;
   return CSFLEEncryptedFieldsSetImpl.merge(
     extractEncryptedFieldsFromSchema(schema),
     extractEncryptedFieldsFromEncryptedFieldsConfig(encryptedFieldsConfig)
@@ -220,12 +229,11 @@ function extractEncryptedFieldsFromListCollectionsResult(
 }
 
 // Fetch a list of encrypted fields based on a document received from the server.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function extractEncryptedFieldsFromDocument(doc: any): FieldPath[] {
-  const decryptedFields = (doc?.[Symbol.for('@@mdb.decryptedKeys')] ?? []).map(
-    (field: string) => [field]
-  );
-  for (const [key, value] of Object.entries(doc)) {
+function extractEncryptedFieldsFromDocument(doc: object): FieldPath[] {
+  const decryptedKeys =
+    (doc as { [DECRYPTED_KEYS]?: string[] })[DECRYPTED_KEYS] ?? [];
+  const decryptedFields: FieldPath[] = decryptedKeys.map((field) => [field]);
+  for (const [key, value] of Object.entries(doc) as [string, unknown][]) {
     if (!value || typeof value !== 'object') {
       continue;
     }
@@ -234,6 +242,8 @@ function extractEncryptedFieldsFromDocument(doc: any): FieldPath[] {
   }
   return decryptedFields;
 }
+
+const DECRYPTED_KEYS: unique symbol = Symbol.for('@@mdb.decryptedKeys');
 
 function isOlderThan1Minute(oldDate: Date): boolean {
   return Date.now() - oldDate.getTime() >= 60_000;
@@ -253,7 +263,10 @@ export class CSFLECollectionTrackerImpl implements CSFLECollectionTracker {
     this._crudClient = _crudClient;
     this._logger = _logger;
     this._processClientSchemaDefinitions();
-    const { autoEncrypter } = this._crudClient as any;
+    // autoEncrypter is internal to the driver and absent from its public types.
+    const { autoEncrypter } = this._crudClient as unknown as {
+      autoEncrypter?: { _metaDataClient: MongoClient };
+    };
     if (autoEncrypter) {
       this._logger?.info(
         'COMPASS-DATA-SERVICE',
@@ -261,9 +274,8 @@ export class CSFLECollectionTrackerImpl implements CSFLECollectionTracker {
         'CSFLECollectionTracker',
         'Hooking AutoEncrypter metaDataClient property'
       );
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       autoEncrypter._metaDataClient = this._createHookedMetadataClient(
-        autoEncrypter._metaDataClient as MongoClient
+        autoEncrypter._metaDataClient
       );
     }
   }

@@ -1987,7 +1987,7 @@ describe('Element', function () {
           element.insertPlaceholder();
         });
         it('inserts a date type element into the end', function () {
-          expect(element.at(2)?.value?.toString()).to.equal(
+          expect((element.at(2)?.value as Date).toString()).to.equal(
             new Date(0).toString()
           );
           expect(element.at(2)?.value).to.deep.equal(new Date(0));

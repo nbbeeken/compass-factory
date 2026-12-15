@@ -1,5 +1,5 @@
 import EventEmitter from 'node:events';
-import type { MongoClientOptions } from 'mongodb';
+import type { AutoEncryptionOptions, MongoClientOptions } from 'mongodb';
 import { MongoClient } from 'mongodb';
 import { connectMongoClient, hookLogger } from '@mongodb-js/devtools-connect';
 import type {
@@ -17,6 +17,12 @@ import type { UnboundDataServiceImplLogger } from './logger';
 import { debug as _debug } from './logger';
 
 const debug = _debug.extend('compass-connect');
+
+// The driver types this as a template literal of the library file name, which
+// an arbitrary env var value cannot satisfy.
+type CryptSharedLibPath = NonNullable<
+  AutoEncryptionOptions['extraOptions']
+>['cryptSharedLibPath'];
 
 export const createClonedClient = Symbol('createClonedClient');
 export type CloneableMongoClient = MongoClient & {
@@ -178,7 +184,8 @@ export async function connectMongoClientDataService({
       ...options.autoEncryption,
       extraOptions: {
         ...options.autoEncryption?.extraOptions,
-        cryptSharedLibPath: process.env.COMPASS_CRYPT_LIBRARY_PATH as any,
+        cryptSharedLibPath: process.env
+          .COMPASS_CRYPT_LIBRARY_PATH as CryptSharedLibPath,
       },
     };
   }
@@ -302,7 +309,7 @@ export async function connectMongoClientDataService({
       state,
       { url, options },
     ];
-  } catch (err: any) {
+  } catch (err) {
     debug('connection error', err);
     await Promise.all([crudClient?.close(), metadataClient?.close()]).catch(
       () => {

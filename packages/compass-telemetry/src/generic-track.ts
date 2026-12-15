@@ -14,7 +14,7 @@ export interface TelemetryServiceOptions {
   useConnectionInfo?: TelemetryConnectionInfoHook;
 }
 
-type AsyncFn<T extends (...args: any[]) => any> = (
+type AsyncFn<T extends (...args: never[]) => unknown> = (
   ...args: Parameters<T>
 ) => Promise<ReturnType<T>>;
 

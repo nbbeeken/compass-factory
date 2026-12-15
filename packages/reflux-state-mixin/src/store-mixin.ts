@@ -24,6 +24,13 @@ function attachAction<T extends Record<string, unknown>>(
   this[actionName] = Reflux.createAction();
 }
 
+function triggerStateAction<
+  T extends Record<string, unknown>,
+  K extends keyof T,
+>(store: StoreWithStateMixin<T>, key: K) {
+  store[key].trigger(store.state[key]);
+}
+
 export default <T extends Record<string, unknown>>() => ({
   setState: function (this: StoreWithStateMixin<T>, state: Partial<T>) {
     let changed = false;
@@ -32,7 +39,7 @@ export default <T extends Record<string, unknown>>() => ({
     for (const key of Object.keys(state) as (keyof T)[]) {
       if (this.state[key] !== state[key]) {
         this.state[key] = state[key]!;
-        this[key].trigger(state[key] as any);
+        triggerStateAction(this, key);
         changed = true;
       }
     }

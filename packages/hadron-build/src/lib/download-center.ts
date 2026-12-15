@@ -87,8 +87,12 @@ export async function downloadManifest(
 
 export async function uploadManifest(manifest: unknown): Promise<void> {
   const dlCenter = getDownloadCenter({ bucket: MANIFEST_BUCKET });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await dlCenter.uploadConfig(MANIFEST_OBJECT_KEY, manifest as any);
+  await dlCenter.uploadConfig(
+    MANIFEST_OBJECT_KEY,
+    // The manifest is assembled from release JSON we can't type statically;
+    // uploadConfig validates it against the download center schema first
+    manifest as Parameters<DownloadCenter['uploadConfig']>[1]
+  );
 }
 
 export function downloadAssetFromEvergreen(asset: {

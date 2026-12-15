@@ -76,24 +76,16 @@ export const experimentationServiceLocator = createServiceLocator(
   'experimentationServiceLocator'
 );
 
-type FirstArgument<F> = F extends (...args: [infer A, ...any]) => any
-  ? A
-  : F extends { new (...args: [infer A, ...any]): any }
-    ? A
-    : never;
-
 /**
  * @deprecated instead of using HOC, refactor class component to functional
  * component
  */
-function withTelemetry<
-  T extends ((...args: any[]) => any) | { new (...args: any[]): any },
->(ReactComponent: T): React.FunctionComponent<Omit<FirstArgument<T>, 'track'>> {
-  const WithTelemetry = (
-    props: Omit<FirstArgument<T>, 'track'> & React.Attributes
-  ) => {
+function withTelemetry<P extends { track?: TrackFunction }>(
+  ReactComponent: React.ComponentType<P>
+): React.FunctionComponent<Omit<P, 'track'>> {
+  const WithTelemetry = (props: Omit<P, 'track'> & React.Attributes) => {
     const track = useTelemetry();
-    return React.createElement(ReactComponent, { ...props, track });
+    return React.createElement(ReactComponent, { ...props, track } as P);
   };
   return WithTelemetry;
 }
@@ -127,7 +119,10 @@ export function useTrackOnChange(
       return;
     }
     onChangeRef.current(track);
-  }, [...dependencies, track, options.skipOnMount]);
+    // The caller owns `dependencies` and forwards them here, so they cannot be
+    // listed statically.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...dependencies, track, options.skipOnMount, onChangeRef]);
 }
 
 /**

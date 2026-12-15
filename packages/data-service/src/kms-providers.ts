@@ -1,13 +1,12 @@
-import type { AutoEncryptionOptions } from 'mongodb';
+import type { AutoEncryptionOptions, KMSProviders } from 'mongodb';
 
 export function configuredKMSProviders(
   autoEncryption?: AutoEncryptionOptions
-): (keyof NonNullable<AutoEncryptionOptions['kmsProviders']>)[] {
-  const kmsProviders = autoEncryption?.kmsProviders ?? {};
-  return Object.entries(kmsProviders)
-    .filter(
-      ([, kmsOptions]) =>
-        Object.values(kmsOptions ?? {}).filter(Boolean).length > 0
-    )
-    .map(([kmsProviderName]) => kmsProviderName as any);
+): (keyof KMSProviders)[] {
+  const kmsProviders: KMSProviders = autoEncryption?.kmsProviders ?? {};
+  return (Object.keys(kmsProviders) as (keyof KMSProviders)[]).filter(
+    (kmsProviderName) =>
+      Object.values(kmsProviders[kmsProviderName] ?? {}).filter(Boolean)
+        .length > 0
+  );
 }

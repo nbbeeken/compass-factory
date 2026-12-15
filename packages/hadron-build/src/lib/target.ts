@@ -38,6 +38,28 @@ export interface TargetAssets {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type PackageJson = Record<string, any>;
 
+// Keys of `config.hadron.build.<platform>` in the app package.json
+interface PlatformBuildSettings {
+  icon?: string;
+  loading_gif?: string;
+  setup_icon?: string;
+  background?: string;
+  banner?: string;
+  dmg_background?: string;
+  favicon_url?: string;
+  app_category_type?: string;
+  codesign_identity?: string;
+  codesign_sha1?: string;
+  extra_plist_options?: string;
+}
+
+function readString(value: unknown, field: string): string {
+  if (typeof value !== 'string') {
+    throw new TypeError(`Expected \`${field}\` in package.json to be a string`);
+  }
+  return value;
+}
+
 type PackagerOptions = Parameters<typeof packager>[0] & {
   'version-string'?: Record<string, string>;
 };
@@ -91,7 +113,9 @@ function getPkg(directory: string): PackageJson {
   normalizePkg(pkg);
 
   if (pkg.repository) {
-    const g = parseGitHubRepoURL(pkg.repository.url);
+    const g = parseGitHubRepoURL(
+      readString(pkg.repository.url, 'repository.url')
+    );
     pkg.github_owner = g[0];
     pkg.github_repo = g[1];
   }
@@ -270,7 +294,13 @@ class Target {
 
     this.asar = { unpack: [], ...pkg.config.hadron.asar };
     this.rebuild = { ...pkg.config.hadron.rebuild };
-    this.macosEntitlements = this.src(pkg.config.hadron.macosEntitlements);
+    const macosEntitlements: unknown = pkg.config.hadron.macosEntitlements;
+    this.macosEntitlements =
+      macosEntitlements === undefined
+        ? undefined
+        : this.src(
+            readString(macosEntitlements, 'config.hadron.macosEntitlements')
+          );
 
     // For building a dev building from main. In order to have a consistent version ID
     // based on datetime, we pick it from the evergreen when it was triggered so that
@@ -399,8 +429,10 @@ class Target {
    * Apply Windows specific configuration.
    */
   configureForWin32(): void {
-    const platformSettings = this.pkg.config.hadron.build.win32;
-    platformSettings.icon = platformSettings.icon[this.channel];
+    const buildSettings = this.pkg.config.hadron.build.win32;
+    // package.json lists an icon per channel; resolve it once for this build
+    buildSettings.icon = buildSettings.icon[this.channel];
+    const platformSettings: PlatformBuildSettings = buildSettings;
 
     /**
      * TODO (imlucas) Delta support for Windows auto-update.
@@ -604,8 +636,10 @@ class Target {
    */
   configureForDarwin(): void {
     this.truncatedProductName = this.productName.substring(0, 25);
-    const platformSettings = this.pkg.config.hadron.build.darwin;
-    platformSettings.icon = platformSettings.icon[this.channel];
+    const buildSettings = this.pkg.config.hadron.build.darwin;
+    // package.json lists an icon per channel; resolve it once for this build
+    buildSettings.icon = buildSettings.icon[this.channel];
+    const platformSettings: PlatformBuildSettings = buildSettings;
 
     const destDir = `${this.productName}-${this.platform}-${this.arch}`;
 
@@ -770,8 +804,10 @@ class Target {
    * Apply Linux specific configuration.
    */
   configureForLinux(): void {
-    const platformSettings = this.pkg.config.hadron.build.linux;
-    platformSettings.icon = platformSettings.icon[this.channel];
+    const buildSettings = this.pkg.config.hadron.build.linux;
+    // package.json lists an icon per channel; resolve it once for this build
+    buildSettings.icon = buildSettings.icon[this.channel];
+    const platformSettings: PlatformBuildSettings = buildSettings;
 
     this.appPath = this.dest(
       `${this.productName}-${this.platform}-${this.arch}`

@@ -33,8 +33,8 @@ export type QueryExpression = {
   maxTimeMS?: string;
 };
 
-export function isValidExportMode(val: any): val is ExportMode {
-  return EXPORT_MODES.includes(val);
+export function isValidExportMode(val: unknown): val is ExportMode {
+  return (EXPORT_MODES as readonly unknown[]).includes(val);
 }
 
 export type InputExpression = AggregationExpression | QueryExpression;

@@ -56,23 +56,13 @@ export function useLogger(component: string): Logger {
   return loggerRef.current;
 }
 
-type FirstArgument<F> = F extends (...args: [infer A, ...any]) => any
-  ? A
-  : F extends { new (...args: [infer A, ...any]): any }
-    ? A
-    : never;
-
-export function withLogger<
-  T extends ((...args: any[]) => any) | { new (...args: any[]): any },
->(
-  ReactComponent: T,
+export function withLogger<P extends { logger?: Logger }>(
+  ReactComponent: React.ComponentType<P>,
   component: string
-): React.FunctionComponent<Omit<FirstArgument<T>, 'logger'>> {
-  const WithLogger = (
-    props: Omit<FirstArgument<T>, 'logger'> & React.Attributes
-  ) => {
+): React.FunctionComponent<Omit<P, 'logger'>> {
+  const WithLogger = (props: Omit<P, 'logger'> & React.Attributes) => {
     const logger = useLogger(component);
-    return React.createElement(ReactComponent, { ...props, logger });
+    return React.createElement(ReactComponent, { ...props, logger } as P);
   };
   return WithLogger;
 }
