@@ -19,7 +19,7 @@ export function setupHadronDistribution() {
     '__defineSetter__',
     '__lookupSetter__',
   ]) {
-    delete (Object.prototype as any)[deprecated];
+    delete (Object.prototype as Record<string, unknown>)[deprecated];
   }
 
   /**
@@ -112,6 +112,8 @@ export function setupHadronDistribution() {
       ];
       for (const method of ['warn', 'error'] as const) {
         /* eslint-disable no-console */
+        // Called with the wrapper's `this` below, so an unbound reference is fine
+        // eslint-disable-next-line @typescript-eslint/unbound-method
         const fn = console[method];
         console[method] = function (...args) {
           const [msg] = args;

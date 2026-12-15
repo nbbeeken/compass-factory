@@ -14,7 +14,21 @@ const { log, mongoLogId } = createLogger('COMPASS-TELEMETRY');
 
 interface EventInfo {
   event: string;
-  properties: Record<string, any>;
+  properties: Record<string, unknown>;
+}
+
+function assertEventInfo(value: unknown): asserts value is EventInfo {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('event' in value) ||
+    typeof value.event !== 'string' ||
+    !('properties' in value) ||
+    typeof value.properties !== 'object' ||
+    value.properties === null
+  ) {
+    throw new TypeError('Expected telemetry event with event and properties');
+  }
 }
 
 const SEGMENT_API_KEY =
@@ -78,11 +92,13 @@ class CompassTelemetry {
       return;
     }
     if (info.event === 'Screen') {
-      const name = info.properties.name;
-      if (name === this.lastReportedScreen) {
-        return;
+      const { name } = info.properties;
+      if (typeof name === 'string') {
+        if (name === this.lastReportedScreen) {
+          return;
+        }
+        this.lastReportedScreen = name;
       }
-      this.lastReportedScreen = name;
     }
 
     this.analytics.track({
@@ -247,7 +263,8 @@ class CompassTelemetry {
       this._track(meta);
     });
 
-    ipcMain?.respondTo('compass:track', (evt, meta: EventInfo) => {
+    ipcMain?.respondTo('compass:track', (evt, meta) => {
+      assertEventInfo(meta);
       (process as EventEmitter).emit('compass:track', meta);
     });
   }

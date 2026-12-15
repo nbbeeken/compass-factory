@@ -45,6 +45,12 @@ import './index.less';
 const { log, mongoLogId } = createLogger('COMPASS-APP');
 const track = createIpcTrack();
 
+declare global {
+  interface Window {
+    setShowDevFeatureFlags?: (showDevFeatureFlags?: boolean) => Promise<void>;
+  }
+}
+
 const DEFAULT_APP_VERSION = '0.0.0';
 
 class Application {
@@ -74,9 +80,9 @@ class Application {
    * @todo: remove when NODE-4281 is merged.
    */
   private patchNODE4281() {
-    (Number.prototype as any).unref = () => {
+    Reflect.set(Number.prototype, 'unref', () => {
       // noop
-    };
+    });
   }
 
   private setupGlobalErrorHandling() {
@@ -431,9 +437,7 @@ class Application {
 
   private allowDevFeatureFlagsFromDevTools() {
     // Lets us call `setShowDevFeatureFlags(true | false)` from DevTools.
-    (window as any).setShowDevFeatureFlags = async (
-      showDevFeatureFlags = true
-    ) => {
+    window.setShowDevFeatureFlags = async (showDevFeatureFlags = true) => {
       await defaultPreferencesInstance.savePreferences({ showDevFeatureFlags });
     };
   }
@@ -448,7 +452,7 @@ class Application {
 
   private async getWindowAutoConnectPreferences(): Promise<AutoConnectPreferences> {
     return (
-      (await ipcRenderer?.call(
+      (await ipcRenderer?.call<AutoConnectPreferences>(
         'compass:get-window-auto-connect-preferences'
       )) ?? { shouldAutoConnect: false }
     );
@@ -456,8 +460,9 @@ class Application {
 
   private async checkSecretStorageIsAvailable(): Promise<boolean> {
     return (
-      (await ipcRenderer?.call('compass:check-secret-storage-is-available')) ??
-      false
+      (await ipcRenderer?.call<boolean>(
+        'compass:check-secret-storage-is-available'
+      )) ?? false
     );
   }
 

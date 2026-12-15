@@ -6,23 +6,24 @@ import { serializeErrorForIpc } from './serialized-error';
 
 const debug = createDebug('hadron-ipc:main');
 
-const isPromiseLike = <T>(val: any): val is PromiseLike<T> => {
+const isPromiseLike = (val: unknown): val is PromiseLike<unknown> => {
   return (
-    val &&
     typeof val === 'object' &&
+    val !== null &&
     'then' in val &&
     typeof val.then === 'function'
   );
 };
 
-type ResponseHandler = (event: IpcMainEvent, ...args: any[]) => any;
+// Arguments come from the renderer process, so handlers must check them
+type ResponseHandler = (event: IpcMainEvent, ...args: unknown[]) => unknown;
 
 function isMethodMap(
-  methodName: any
+  methodName: unknown
 ): methodName is Record<string, ResponseHandler> {
   return (
-    methodName &&
     typeof methodName === 'object' &&
+    methodName !== null &&
     Object.values(methodName).every((v) => typeof v === 'function')
   );
 }
@@ -42,8 +43,8 @@ export function respondTo(
   const responseChannel = getResponseChannel(methodName);
   const errorResponseChannel = `${responseChannel}-error`;
 
-  ipcMain?.on(methodName, (event, ...args) => {
-    const resolve = (result: any) => {
+  ipcMain?.on(methodName, (event, ...args: unknown[]) => {
+    const resolve = (result: unknown) => {
       debug(`responding with result for ${methodName}`, result);
       if (event.sender.isDestroyed()) {
         return debug('browserWindow went away.  nothing to send response to.');
@@ -82,7 +83,7 @@ export function respondTo(
 /**
  * Broadcast an event to all the renderer processes
  */
-export function broadcast(channel: string, ...args: any[]) {
+export function broadcast(channel: string, ...args: unknown[]) {
   // We might not be in electron environment
   electron.BrowserWindow?.getAllWindows().forEach((browserWindow) => {
     browserWindow.webContents?.send(channel, ...args);
@@ -92,7 +93,7 @@ export function broadcast(channel: string, ...args: any[]) {
 /**
  * Broadcast an event to currently focused window
  */
-export function broadcastFocused(channel: string, ...args: any[]) {
+export function broadcastFocused(channel: string, ...args: unknown[]) {
   // We might not be in electron environment
   electron.BrowserWindow?.getFocusedWindow()?.webContents?.send(
     channel,
@@ -149,7 +150,7 @@ const ipcMain = electron.ipcMain
         serviceName: string,
         obj: T,
         methodNames: Extract<
-          keyof PickByValue<T, (options: any) => Promise<any>>,
+          keyof PickByValue<T, (options: never) => Promise<unknown>>,
           string
         >[]
       ) => {
@@ -190,7 +191,7 @@ export function ipcHandle<T>(
   serviceName: string,
   obj: T,
   methodNames: Extract<
-    keyof PickByValue<T, (options: any) => Promise<any>>,
+    keyof PickByValue<T, (options: never) => Promise<unknown>>,
     string
   >[],
   _forceSetup = false
@@ -207,7 +208,9 @@ export function ipcHandle<T>(
       ) => {
         try {
           const controller = ControllerMap.get(signal);
-          return await (obj[name] as (...args: any[]) => any).call(obj, {
+          return await (
+            obj[name] as (options: object) => Promise<unknown>
+          ).call(obj, {
             signal: controller?.signal,
             ...rest,
           });

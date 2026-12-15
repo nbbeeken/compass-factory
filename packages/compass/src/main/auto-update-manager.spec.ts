@@ -13,6 +13,8 @@ import {
   CompassAutoUpdateManager,
 } from './auto-update-manager';
 
+const updateInfo = { from: '0.0.0', to: '1.0.0' };
+
 function setStateAndWaitForUpdate(
   initial: AutoUpdateManagerState,
   setTo: AutoUpdateManagerState,
@@ -35,7 +37,7 @@ function setStateAndWaitForUpdate(
     }
     CompassAutoUpdateManager['state'] = initial;
     CompassAutoUpdateManager.on('new-state', resolveWhenState);
-    CompassAutoUpdateManager.setState(setTo, {});
+    CompassAutoUpdateManager.setState(setTo, updateInfo);
     void wait(timeout).then(() => {
       if (resolved) {
         return;
@@ -78,7 +80,10 @@ describe('CompassAutoUpdateManager', function () {
 
   it('should not allow undefined state transitions', function () {
     const initialState = CompassAutoUpdateManager['state'];
-    CompassAutoUpdateManager.setState(AutoUpdateManagerStates.UpdateAvailable);
+    CompassAutoUpdateManager.setState(
+      AutoUpdateManagerStates.UpdateAvailable,
+      updateInfo
+    );
     expect(CompassAutoUpdateManager['state']).to.eq(initialState);
     CompassAutoUpdateManager.setState(AutoUpdateManagerStates.Restarting);
     expect(CompassAutoUpdateManager['state']).to.eq(initialState);
@@ -318,7 +323,7 @@ describe('CompassAutoUpdateManager', function () {
           AutoUpdateManagerStates.CheckingForUpdatesForManualCheck;
         CompassAutoUpdateManager.setState(
           AutoUpdateManagerStates.UpdateAvailable,
-          {}
+          updateInfo
         );
         CompassAutoUpdateManager.setState(AutoUpdateManagerStates.Disabled);
 

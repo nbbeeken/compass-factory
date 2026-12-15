@@ -35,7 +35,8 @@ function useBeforeUnloadConfirm(
 
     const history = historyRef.current;
 
-    const blockerFn: Blocker = ({ location: newLocation, retry, action }) => {
+    const blockerFn: Blocker = (transition) => {
+      const { location: newLocation, action } = transition;
       function maybeUnblockNavigation() {
         const isNavigatingInsideDataExplorer =
           newLocation.pathname.startsWith(routePrefix);
@@ -61,7 +62,7 @@ function useBeforeUnloadConfirm(
         if (canNavigate) {
           // Unblock and apply new navigation
           removeBlockerFn();
-          retry();
+          transition.retry();
 
           // Restore the block if we navigated inside data explorer so that we
           // can catch the next navigation attempt

@@ -6,24 +6,26 @@ import { deserializeErrorFromIpc, isSerializedError } from './serialized-error';
 
 const debug = createDebug('hadron-ipc:renderer');
 
-export function call(
+// The result crosses the IPC boundary unchecked, so callers name the type the
+// main process handler returns
+export function call<T = unknown>(
   ipcRenderer:
     Pick<IpcRenderer, 'on' | 'removeAllListeners' | 'send'> | undefined,
   debug: (...args: unknown[]) => void,
   methodName: string,
-  ...args: any[]
-): Promise<any> {
+  ...args: unknown[]
+): Promise<T> {
   debug(`calling ${methodName} with args`, args);
 
   const responseChannel = getResponseChannel(methodName);
   const errorResponseChannel = `${responseChannel}-error`;
 
-  return new Promise(function (resolve, reject) {
+  return new Promise<T>(function (resolve, reject) {
     ipcRenderer?.on(responseChannel, function (_event, result) {
       debug(`got response for ${methodName} from main`, result);
       ipcRenderer?.removeAllListeners(responseChannel);
       ipcRenderer?.removeAllListeners(errorResponseChannel);
-      resolve(result);
+      resolve(result as T);
     });
 
     ipcRenderer?.on(errorResponseChannel, function (_event, err) {
@@ -43,15 +45,22 @@ const ipcRenderer = electron.ipcRenderer
        * Call a method in the main process set up with `ipcMain.respondTo`
        * helper
        */
-      call: call.bind(null, electron.ipcRenderer, debug),
+      call: <T = unknown>(methodName: string, ...args: unknown[]) =>
+        call<T>(electron.ipcRenderer, debug, methodName, ...args),
 
       /**
        * Same as `ipcRenderer.call`, but doesn't print any debug information
        * when called (`debug` is no-op)
        */
-      callQuiet: call.bind(null, electron.ipcRenderer, () => {
-        // noop for a quiet call
-      }),
+      callQuiet: <T = unknown>(methodName: string, ...args: unknown[]) =>
+        call<T>(
+          electron.ipcRenderer,
+          () => {
+            // noop for a quiet call
+          },
+          methodName,
+          ...args
+        ),
 
       /**
        * Helper method to create a caller for the method in the main process set
@@ -64,7 +73,7 @@ const ipcRenderer = electron.ipcRenderer
       createInvoke: <
         T,
         K extends Extract<
-          keyof PickByValue<T, (options: any) => Promise<any>>,
+          keyof PickByValue<T, (options: never) => Promise<unknown>>,
           string
         >,
       >(
@@ -86,7 +95,7 @@ type PickByValue<T, K> = Pick<
 export function ipcInvoke<
   T,
   K extends Extract<
-    keyof PickByValue<T, (options: any) => Promise<any>>,
+    keyof PickByValue<T, (options: never) => Promise<unknown>>,
     string
   >,
 >(

@@ -188,11 +188,39 @@ const FOUR_HOURS = 1000 * 60 * 60 * 4;
 const THIRTY_SECONDS = 30_000;
 const DOWNLOAD_HEARTBEAT_INTERVAL_MS = THIRTY_SECONDS;
 
-type StateEnterAction = (
+/**
+ * Extra arguments that `setState` passes to the `enter` action of each state.
+ * States not listed here take no extra arguments.
+ */
+type StateArgs = {
+  [AutoUpdateManagerStates.UpdateAvailable]: [updateInfo: UpdateInfo];
+  [AutoUpdateManagerStates.UpdateDismissed]: [updateInfo: UpdateInfo];
+  [AutoUpdateManagerStates.ManualDownload]: [updateInfo: UpdateInfo];
+  [AutoUpdateManagerStates.DownloadingUpdate]: [
+    updateInfo: UpdateInfo,
+    isDownloadForManualCheck: boolean,
+  ];
+  [AutoUpdateManagerStates.DownloadingError]: [error: Error];
+  [AutoUpdateManagerStates.PromptForRestart]: [updateInfo: UpdateInfo];
+  [AutoUpdateManagerStates.PromptToUpdateExternally]: [
+    updateInfo: UpdateInfo,
+    isDownloadForManualCheck: boolean,
+  ];
+};
+
+type StateEnterArgs<S extends AutoUpdateManagerState> =
+  S extends keyof StateArgs ? StateArgs[S] : [];
+
+type StateEnterAction<
+  S extends AutoUpdateManagerState = Exclude<
+    AutoUpdateManagerState,
+    keyof StateArgs
+  >,
+> = (
   this: { maybeInterrupt(): void | never },
   updateManager: typeof CompassAutoUpdateManager,
   fromState: AutoUpdateManagerState,
-  ...args: any[]
+  ...args: StateEnterArgs<S>
 ) => void | Promise<void>;
 
 const manualCheck: StateEnterAction = function (updateManager) {
@@ -262,9 +290,9 @@ const disableAutoUpdates: StateEnterAction = function disableAutoUpdates() {
   );
 };
 
-interface AutoUpdateManagerStateDefinition {
+interface AutoUpdateManagerStateDefinition<S extends AutoUpdateManagerState> {
   nextStates: AutoUpdateManagerState[];
-  enter: StateEnterAction;
+  enter: StateEnterAction<S>;
 }
 
 const noop = () => {
@@ -275,9 +303,9 @@ const noop = () => {
  * State update map defined as `{ state: [fromStates, enter()]}` where `enter` is
  * the action that needs to happen when entering the respective state.
  */
-const STATE_UPDATE: Readonly<
-  Record<AutoUpdateManagerState, AutoUpdateManagerStateDefinition>
-> = {
+const STATE_UPDATE: {
+  readonly [S in AutoUpdateManagerState]: AutoUpdateManagerStateDefinition<S>;
+} = {
   [AutoUpdateManagerStates.Initial]: {
     nextStates: [
       AutoUpdateManagerStates.CheckingForUpdatesForManualCheck,
@@ -582,7 +610,11 @@ const STATE_UPDATE: Readonly<
         'Error Downloading Update',
         {
           message: error.message,
-          attr: { code: error.code, domain: error.domain },
+          // `code` and `domain` are set by Squirrel.Mac
+          attr: {
+            code: 'code' in error ? error.code : undefined,
+            domain: 'domain' in error ? error.domain : undefined,
+          },
         }
       );
     },
@@ -834,7 +866,10 @@ class CompassAutoUpdateManager {
 
   private static currentStateTransition: Promise<unknown> | undefined;
 
-  static setState(newState: AutoUpdateManagerState, ...args: unknown[]) {
+  static setState<S extends AutoUpdateManagerState>(
+    newState: S,
+    ...args: StateEnterArgs<S>
+  ) {
     // State update was aborted outside state transition loop. This indicates
     // that we completely stopped auto update manager and no other state updates
     // will be allowed

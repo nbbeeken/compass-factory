@@ -19,6 +19,10 @@ const UTILITIES: Map<string, () => CrossOriginWorker> = new Map([
   ],
 ]);
 
+type UtilityWorkerMessage =
+  | { channel: 'compass:log'; data: { line: string } }
+  | { channel: 'compass:link' };
+
 export function startUtilities(
   target: Window,
   logger: CompassWebLogger
@@ -33,12 +37,16 @@ export function startUtilities(
     workers.set(utilityPortChannel(name), worker);
 
     ds.use(
-      listen(worker, 'message', ({ data, ports }: MessageEvent) => {
-        if (data?.channel === 'compass:log') logger.writeLine(data.data.line);
-        if (data?.channel === 'compass:link') {
-          links.use(serveLink(ports[0], getLink));
+      listen(
+        worker,
+        'message',
+        ({ data, ports }: MessageEvent<UtilityWorkerMessage | undefined>) => {
+          if (data?.channel === 'compass:log') logger.writeLine(data.data.line);
+          if (data?.channel === 'compass:link') {
+            links.use(serveLink(ports[0], getLink));
+          }
         }
-      })
+      )
     );
     ds.use(
       listen(worker, 'error', (event: ErrorEvent) => {
@@ -53,11 +61,16 @@ export function startUtilities(
   }
 
   ds.use(
-    listen(target, 'message', (event: MessageEvent) => {
-      if (event.source !== target) return;
-      const worker = workers.get(event.data?.type);
-      worker?.postMessage(event.data, [...event.ports]);
-    })
+    listen(
+      target,
+      'message',
+      (event: MessageEvent<{ type?: unknown } | undefined>) => {
+        if (event.source !== target) return;
+        const type = event.data?.type;
+        const worker = typeof type === 'string' ? workers.get(type) : undefined;
+        worker?.postMessage(event.data, [...event.ports]);
+      }
+    )
   );
 
   return ds.move();

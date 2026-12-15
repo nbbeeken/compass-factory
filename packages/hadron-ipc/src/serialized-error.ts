@@ -3,20 +3,21 @@ import { toError } from '@mongodb-js/compass-events';
 
 type SerializedError = { $$error: Error & { statusCode?: number } };
 
-function pickSerializeableProperties(o: any) {
+function pickSerializeableProperties(o: object) {
   return Object.fromEntries(
     Object.getOwnPropertyNames(o)
       .map((p) => {
+        const value: unknown = Reflect.get(o, p);
         try {
           // If we can't serialize something, it will mess up with the error we
           // get on another side, ignore those properties
-          v8.serialize(o[p]);
-          return [p, o[p]];
+          v8.serialize(value);
+          return [p, value];
         } catch {
           return false;
         }
       })
-      .filter((p): p is [string, any] => {
+      .filter((p): p is [string, unknown] => {
         return !!p;
       })
   );
@@ -51,6 +52,8 @@ export function deserializeErrorFromIpc({ $$error: err }: SerializedError) {
   return e;
 }
 
-export function isSerializedError(err: any): err is { $$error: Error } {
-  return err !== null && typeof err === 'object' && !!err.$$error;
+export function isSerializedError(err: unknown): err is { $$error: Error } {
+  return (
+    err !== null && typeof err === 'object' && '$$error' in err && !!err.$$error
+  );
 }
