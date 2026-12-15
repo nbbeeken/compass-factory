@@ -756,11 +756,11 @@ This event is fired when the Atlas connection troubleshooting has completed.
 
 This event is fired when the Atlas connection troubleshooting has failed.
 
-| Property         | Type                | Required | Description |
-| ---------------- | ------------------- | -------- | ----------- |
-| `error_name`     | `string`            | Yes      |             |
-| `error_code`     | `string`            | Yes      |             |
-| `is_compass_web` | `true \| undefined` | No       |             |
+| Property         | Type                            | Required | Description                                                 |
+| ---------------- | ------------------------------- | -------- | ----------------------------------------------------------- |
+| `error_name`     | `string`                        | Yes      |                                                             |
+| `error_code`     | `string \| number \| undefined` | No       | The `code` of the error, if it has a string or numeric one. |
+| `is_compass_web` | `true \| undefined`             | No       |                                                             |
 
 ## Atlas
 

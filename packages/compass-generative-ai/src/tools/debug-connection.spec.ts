@@ -12,6 +12,14 @@ const CONNECTION_STRING = 'mongodb+srv://cluster0.abcde.mongodb.net';
 const USER_IP = '1.2.3.4';
 const CLOUD_UI_BASE_URL = 'https://cloud.mongodb.com';
 
+class ErrorWithCode extends Error {
+  code: unknown;
+  constructor(code: unknown) {
+    super('nope');
+    this.code = code;
+  }
+}
+
 describe('getIpAccessStatus', function () {
   it('Recognizes when the user ip is on the access list', function () {
     // ipAddress and cidrBlock are both supported
@@ -551,6 +559,44 @@ describe('debugConnection', function () {
       expect(trackStub).to.have.been.calledOnceWith(
         'Atlas Connection Troubleshooting Failed',
         { error_name: 'AtlasError', error_code: 'ETIMEDOUT' }
+      );
+    });
+
+    it('track a numeric error code when the atlas api throws', async function () {
+      const api = mockAtlasAdminApi();
+      const error = new ErrorWithCode(13);
+      atlasAdminApi.getClusterState.rejects(error);
+
+      const thrown = await debugConnection(
+        CONNECTION_STRING,
+        api,
+        track,
+        CLOUD_UI_BASE_URL
+      ).catch((err: unknown) => err);
+
+      expect(thrown).to.equal(error);
+      expect(trackStub).to.have.been.calledOnceWith(
+        'Atlas Connection Troubleshooting Failed',
+        { error_name: 'Error', error_code: 13 }
+      );
+    });
+
+    it('omit an error code that is neither a string nor a number', async function () {
+      const api = mockAtlasAdminApi();
+      const error = new ErrorWithCode({ nested: 1 });
+      atlasAdminApi.getClusterState.rejects(error);
+
+      const thrown = await debugConnection(
+        CONNECTION_STRING,
+        api,
+        track,
+        CLOUD_UI_BASE_URL
+      ).catch((err: unknown) => err);
+
+      expect(thrown).to.equal(error);
+      expect(trackStub).to.have.been.calledOnceWith(
+        'Atlas Connection Troubleshooting Failed',
+        { error_name: 'Error', error_code: undefined }
       );
     });
 
