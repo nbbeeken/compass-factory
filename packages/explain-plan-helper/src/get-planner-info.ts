@@ -5,15 +5,14 @@ import {
   getStageCursorKey,
 } from 'mongodb-explain-compat';
 
-import type { Stage } from './index';
+import { getPipelineStages } from './utils';
+import type { ExplainDocument, QueryPlanner, Stage } from './index';
 
-type PlannerInfo = {
-  namespace: string;
-  parsedQuery: Stage;
+type PlannerInfo = Pick<QueryPlanner, 'namespace' | 'parsedQuery'> & {
   winningPlan: Stage;
 };
 
-export const getPlannerInfo = (explain: Stage): PlannerInfo => {
+export const getPlannerInfo = (explain: ExplainDocument): PlannerInfo => {
   const queryPlanner = isAggregationExplain(explain)
     ? _getAggregationPlanner(explain)
     : _getFindPlanner(explain);
@@ -23,36 +22,50 @@ export const getPlannerInfo = (explain: Stage): PlannerInfo => {
     winningPlan: queryPlanner.winningPlan,
   };
 };
-const _getAggregationPlanner = (explain: Stage): Stage => {
+const _getAggregationPlanner = (explain: ExplainDocument): QueryPlanner => {
   return isShardedAggregationExplain(explain)
     ? _getShardedAggregationPlanner(explain)
     : _getUnshardedAggregationPlanner(explain);
 };
-const _getUnshardedAggregationPlanner = (explain: Stage): Stage => {
-  const firstStage = explain.stages[0];
+const _getUnshardedAggregationPlanner = (
+  explain: ExplainDocument
+): QueryPlanner => {
+  const [firstStage] = getPipelineStages(explain);
   const cursorKey = getStageCursorKey(firstStage);
   if (!cursorKey) {
     throw new Error('Can not find a cursor stage.');
   }
-  return _getUnshardedFindPlanner(firstStage[cursorKey]);
+  return _getUnshardedFindPlanner(firstStage[cursorKey] as ExplainDocument);
 };
-const _getShardedAggregationPlanner = (explain: Stage): Stage => {
-  // The first shard
-  const firstShardName = Object.keys(explain.shards)[0];
-  const firstShard = explain.shards[firstShardName];
+const _getShardedAggregationPlanner = (
+  explain: ExplainDocument
+): QueryPlanner => {
+  // Sharded aggregation explain output keys shards by shard name.
+  const shards = explain.shards as Record<string, ExplainDocument>;
+  const firstShard = Object.values(shards)[0];
   if (firstShard.stages) {
     return _getUnshardedAggregationPlanner(firstShard);
   }
   return _getUnshardedFindPlanner(firstShard);
 };
-const _getFindPlanner = (explain: Stage): Stage => {
+const _getFindPlanner = (explain: ExplainDocument): QueryPlanner => {
   return isShardedFindExplain(explain)
     ? _getShardedFindPlanner(explain)
     : _getUnshardedFindPlanner(explain);
 };
-const _getUnshardedFindPlanner = (explain: Stage): Stage => {
-  return explain.queryPlanner;
+const _getUnshardedFindPlanner = (explain: ExplainDocument): QueryPlanner => {
+  return assertQueryPlanner(explain.queryPlanner);
 };
-const _getShardedFindPlanner = (explain: Stage): Stage => {
-  return explain.queryPlanner.winningPlan.shards[0];
+const _getShardedFindPlanner = (explain: ExplainDocument): QueryPlanner => {
+  // Each shard entry of a sharded find winning plan carries its own query
+  // planner fields (namespace, parsedQuery, winningPlan).
+  return assertQueryPlanner(explain.queryPlanner?.winningPlan.shards?.[0]);
 };
+// Only presence is checked: the fields inside come from the server's explain
+// output format and are trusted as such.
+function assertQueryPlanner(value: unknown): QueryPlanner {
+  if (typeof value !== 'object' || value === null) {
+    throw new Error('Explain output is missing queryPlanner information.');
+  }
+  return value as QueryPlanner;
+}

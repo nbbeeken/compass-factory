@@ -6,23 +6,63 @@ import { getStageIndexFields } from './utils';
 
 const kParent = Symbol('ExplainPlan.kParent');
 
-export type Stage = Record<string, any> & {
-  stage: string;
-  [kParent]: Stage | null;
+export interface Stage {
+  stage?: string;
+  [kParent]?: Stage | null;
+  shardName?: string;
+  indexName?: string;
+  parentName?: string;
+  isMultiKey?: boolean;
+  keyPattern?: Record<string, unknown> | string;
+  nReturned?: number;
+  executionSuccess?: boolean;
+  executionTimeMillis?: number;
+  executionTimeMillisEstimate?: number;
+  inputStage?: Stage;
+  executionStages?: Stage;
+  innerStage?: Stage;
+  outerStage?: Stage;
+  thenStage?: Stage;
+  elseStage?: Stage;
+  shards?: Stage[];
+  inputStages?: Stage[];
+  [key: string]: unknown;
+}
+
+export type QueryPlanner = {
+  namespace: string;
+  parsedQuery: Record<string, unknown>;
+  winningPlan: Stage;
+  [key: string]: unknown;
 };
-export type IndexInformation = { fields: Record<string, unknown> } & (
-  | { shard: string; index: string }
-  | { shard: string; index: null }
-  | { shard: null; index: string }
+
+/** Raw explain output, either from a find or from an aggregation. */
+export type ExplainDocument = {
+  queryPlanner?: QueryPlanner;
+  executionStats?: ExecutionStats;
+  /** Aggregation pipeline stages */
+  stages?: ExplainDocument[];
+  nReturned?: number;
+  executionTimeMillisEstimate?: number;
+  indexesUsed?: string[];
+  [key: string]: unknown;
+};
+export type IndexInformation = {
+  // A string when the server reports keyPattern as a string
+  fields: Record<string, unknown> | string;
+} & (
+  | { shard: string; index: string | undefined }
+  | { shard: string | undefined; index: null }
+  | { shard: null; index: string | undefined }
 );
 
-type IndexEntry = { fields?: Record<string, unknown> } & (
+type IndexEntry = { fields?: Record<string, unknown> | string } & (
   | {
-      index: string;
+      index: string | undefined;
       shard: string | null;
       stage: Stage | null;
     }
-  | { index: null; shard: string; stage: null }
+  | { index: null; shard: string | undefined; stage: null }
 );
 
 export type SerializedExplainPlan = Pick<
@@ -47,17 +87,17 @@ export type SerializedExplainPlan = Pick<
 
 export class ExplainPlan {
   namespace: string;
-  parsedQuery: Stage;
+  parsedQuery: Record<string, unknown>;
   executionSuccess: boolean;
   nReturned: number | null;
   executionTimeMillis: number | null;
   totalKeysExamined: number | null;
   totalDocsExamined: number | null;
-  originalExplainData: Stage;
+  originalExplainData: ExplainDocument;
   executionStats?: ExecutionStats;
   winningPlan: Stage;
 
-  constructor(originalExplainData: Stage) {
+  constructor(originalExplainData: ExplainDocument) {
     const rawExplainObject = convertExplainCompat(originalExplainData);
     const executionStats = getExecutionStats(rawExplainObject);
     if (executionStats?.executionStages) {
@@ -108,9 +148,10 @@ export class ExplainPlan {
       );
     }
     if (this.isSharded) {
-      for (const shard of this.executionStats?.executionStages?.shards ?? []) {
-        if (!ret.some((entry) => entry.shard === shard.shardName)) {
-          ret.push({ index: null, shard: shard.shardName, stage: null });
+      for (const { shardName } of this.executionStats?.executionStages
+        ?.shards ?? []) {
+        if (!ret.some((entry) => entry.shard === shardName)) {
+          ret.push({ index: null, shard: shardName, stage: null });
         }
       }
     }
@@ -165,9 +206,8 @@ export class ExplainPlan {
   }
 
   get numShards(): number {
-    return this.isSharded
-      ? this.executionStats?.executionStages?.shards.length
-      : 0;
+    const shards = this.executionStats?.executionStages?.shards;
+    return shards ? shards.length : 0;
   }
 
   get isClusteredScan(): boolean {
@@ -199,7 +239,7 @@ export class ExplainPlan {
         }
         return acc;
       },
-      {} as Record<string, (string | null)[]>
+      {} as Record<string, (string | null | undefined)[]>
     );
 
     const indexNamesForAllShards = Object.values(indexInfoByShard);
@@ -364,7 +404,7 @@ export class ExplainPlan {
    */
   static *getParentStages(stage: Stage): Iterable<Stage> {
     let current: Stage | null = stage;
-    while ((current = current?.[kParent])) {
+    while ((current = current?.[kParent] ?? null)) {
       yield current;
     }
   }

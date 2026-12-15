@@ -1,9 +1,9 @@
 import parse, { ParseMode } from '@mongodb-js/shell-bson-parser';
-import type { Stage } from '.';
+import type { ExplainDocument, Stage } from '.';
 
 export async function getStageIndexFields(
   stage: Stage
-): Promise<Record<string, string>> {
+): Promise<Record<string, unknown> | string> {
   if (
     stage.stage === 'EXPRESS_IXSCAN' &&
     typeof stage.keyPattern === 'string'
@@ -21,4 +21,11 @@ export async function getStageIndexFields(
     }
   }
   return stage.keyPattern ?? {};
+}
+
+export function getPipelineStages(explain: ExplainDocument): ExplainDocument[] {
+  if (!Array.isArray(explain.stages) || explain.stages.length === 0) {
+    throw new Error('Aggregation explain output has no stages.');
+  }
+  return explain.stages;
 }
