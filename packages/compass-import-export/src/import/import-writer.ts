@@ -24,11 +24,11 @@ type BulkOpResult = {
   numWriteErrors: number;
 };
 
-class ImportWriterError extends Error {
-  writeErrors: any[];
+export class ImportWriterError extends Error {
+  writeErrors: ImportWriterProgressError[];
   name = 'ImportWriterError';
 
-  constructor(writeErrors: any[]) {
+  constructor(writeErrors: ImportWriterProgressError[]) {
     super('Something went wrong while writing data to a collection');
     this.writeErrors = writeErrors;
   }
@@ -48,7 +48,7 @@ function writeErrorToJSError({
   code,
   index,
 }: BulkWriteOperationError): ImportWriterProgressError {
-  const e: ImportWriterProgressError = new Error(errmsg) as any;
+  const e = new Error(errmsg) as ImportWriterProgressError;
   e.index = index;
   e.code = code;
   e.op = op;
@@ -119,7 +119,7 @@ export class ImportWriter {
     try {
       bulkWriteResult = await this.dataService.bulkWrite(
         this.ns,
-        documents.map((document: any): AnyBulkWriteOperation<Document> => ({
+        documents.map((document): AnyBulkWriteOperation<Document> => ({
           insertOne: { document },
         })),
         {
@@ -127,11 +127,11 @@ export class ImportWriter {
           checkKeys: false,
         }
       );
-    } catch (bulkWriteError: any) {
+    } catch (bulkWriteError) {
       // Currently, the server does not support batched inserts for FLE2:
       // https://jira.mongodb.org/browse/SERVER-66315
       // We check for this specific error and re-try inserting documents one by one.
-      if (bulkWriteError.code === 6371202) {
+      if ((bulkWriteError as MongoServerError).code === 6371202) {
         this.BATCH_SIZE = 1;
 
         bulkWriteResult = await this._insertOneByOne(documents);
@@ -180,7 +180,7 @@ export class ImportWriter {
       try {
         await this.dataService.insertOne(this.ns, doc);
         insertedCount += 1;
-      } catch (insertOneByOneError: any) {
+      } catch (insertOneByOneError) {
         if (this.stopOnErrors) {
           this.docsWritten += insertedCount;
           this.docsErrored += 1;

@@ -208,11 +208,12 @@ export const validateEdit = (
   } catch (e) {
     return {
       result: false,
-      errors: (e as z.ZodError).issues.map(({ path, message }) =>
-        message.endsWith('undefined')
-          ? `'${path}' is required`
-          : `Invalid field '${path}': ${message}`
-      ),
+      errors: (e as z.ZodError).issues.map(({ path, message }) => {
+        const field = path.join(',');
+        return message.endsWith('undefined')
+          ? `'${field}' is required`
+          : `Invalid field '${field}': ${message}`;
+      }),
     };
   }
 };
@@ -225,8 +226,12 @@ export const MongoDBDataModelDescriptionSchema = z.preprocess(
       Array.isArray(model.edits) &&
       model.edits.length > 0
     ) {
+      const [setModelEdit] = model.edits as Extract<
+        EditAction,
+        { type: 'SetModel' }
+      >[];
       // Infer database from the first collection's namespace in the 'SetModel' edit
-      model.database = toNS(model.edits?.[0].model.collections[0].ns).database;
+      model.database = toNS(setModelEdit.model.collections[0].ns).database;
     }
     return model;
   },

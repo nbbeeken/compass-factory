@@ -51,12 +51,12 @@ export async function doCloudFetch<T = any>(
   return browser.execute(
     async (url, init, body) => {
       const csrfHeaders = (() => {
-        const token = document.querySelector<HTMLMetaElement>(
-          'meta[name=csrf-token]'
-        )?.content;
-        const time = document.querySelector<HTMLMetaElement>(
-          'meta[name=csrf-time]'
-        )?.content;
+        const getMetaContent = (name: string) =>
+          // eslint-disable-next-line no-restricted-globals -- runs in the browser via browser.execute
+          document.querySelector<HTMLMetaElement>(`meta[name=${name}]`)
+            ?.content;
+        const token = getMetaContent('csrf-token');
+        const time = getMetaContent('csrf-time');
         return token && time
           ? { 'X-CSRF-Token': token, 'X-CSRF-Time': time }
           : null;

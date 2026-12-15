@@ -25,7 +25,9 @@ export async function getConnectFormConnectionString(
   }
   const val = await inputElem.getValue();
   if (typeof val !== 'string') {
-    throw new TypeError(`Expected element value to be a string, got ${val}`);
+    throw new TypeError(
+      `Expected element value to be a string, got ${String(val)}`
+    );
   }
   return val;
 }
@@ -171,7 +173,9 @@ export async function waitForConnectionResult(
     return browser.$(Selectors.ConnectionToastErrorText).getText();
   } else {
     const exhaustiveCheck: never = connectionStatus;
-    throw new Error(`Unhandled connectionStatus case: ${exhaustiveCheck}`);
+    throw new Error(
+      `Unhandled connectionStatus case: ${String(exhaustiveCheck)}`
+    );
   }
 
   // make sure the placeholders for databases & collections that are loading are all gone

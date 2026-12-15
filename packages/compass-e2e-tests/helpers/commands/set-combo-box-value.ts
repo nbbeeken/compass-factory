@@ -36,6 +36,7 @@ export async function setComboBoxValue(
   // to fail very often in chrome, so we fallback to simulating clicks with
   // javascript
   await browser.execute(function jsClick(selector) {
+    // eslint-disable-next-line no-restricted-globals -- runs in the browser via browser.execute
     const el = document.querySelector<HTMLElement>(selector);
     if (!el) {
       throw new Error(`Can not find element ${selector} to click`);

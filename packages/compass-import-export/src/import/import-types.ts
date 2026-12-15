@@ -1,4 +1,5 @@
 import type { Document } from 'bson';
+import type { BulkWriteOperationError } from 'mongodb';
 
 import type { DataService } from '@mongodb-js/mongodb-data-service';
 
@@ -29,7 +30,7 @@ export type ErrorJSON = {
   message: string;
   index?: number;
   code?: string | number;
-  op?: any;
+  op?: BulkWriteOperationError['op'];
   errInfo?: Document;
   numErrors?: number;
 };

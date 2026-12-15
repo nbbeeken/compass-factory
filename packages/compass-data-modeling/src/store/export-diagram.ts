@@ -130,7 +130,7 @@ export function exportDiagram(
       } else if (exportFormat === 'diagram') {
         downloadDiagram(diagram.name, diagram.edits.current, diagram.database);
       } else {
-        throw new Error(`Unsupported export format: ${exportFormat}`);
+        throw new Error(`Unsupported export format: ${String(exportFormat)}`);
       }
       track('Data Modeling Diagram Exported', {
         format: exportFormat,

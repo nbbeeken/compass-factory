@@ -19,7 +19,7 @@ type ImportJSONOptions = ImportOptions & {
 };
 
 class JSONTransformer {
-  transform(chunk: any) {
+  transform(chunk: { value: unknown }) {
     // make sure files parsed as jsonl only contain objects with no arrays and simple values
     // (this will either stop the entire import and throw or just skip this
     // one value depending on the value of stopOnErrors)

@@ -513,7 +513,11 @@ export class Compass {
         await require('electron').ipcRenderer.invoke('coverage');
       return {
         main: JSON.stringify(mainCoverage, null, 4),
-        renderer: JSON.stringify((window as any).__coverage__, null, 4),
+        renderer: JSON.stringify(
+          (globalThis as { __coverage__?: unknown }).__coverage__,
+          null,
+          4
+        ),
       };
     });
     if (coverage.main) {

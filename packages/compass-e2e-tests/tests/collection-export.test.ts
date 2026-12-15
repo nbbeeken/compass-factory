@@ -635,8 +635,8 @@ describe('Collection export', function () {
         // onClick when the element is mid-CSS-animation.
         await browser.execute(function (sel) {
           // eslint-disable-next-line no-restricted-globals
-          const el = document.querySelector(sel);
-          if (el) (el as HTMLElement).click();
+          const el = document.querySelector<HTMLElement>(sel);
+          el?.click();
         }, Selectors.ExportToastAbort);
 
         // Wait for the aborted toast to appear.
@@ -731,8 +731,8 @@ describe('Collection export', function () {
         // Use browser.execute for the same reason as the CSV abort test above.
         await browser.execute(function (sel) {
           // eslint-disable-next-line no-restricted-globals
-          const el = document.querySelector(sel);
-          if (el) (el as HTMLElement).click();
+          const el = document.querySelector<HTMLElement>(sel);
+          el?.click();
         }, Selectors.ExportToastAbort);
 
         // Wait for the aborted toast to appear.

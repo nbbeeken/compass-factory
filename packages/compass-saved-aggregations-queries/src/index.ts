@@ -20,7 +20,7 @@ export const WorkspaceTab: WorkspacePlugin<typeof WorkspaceName> = {
   provider: registerCompassPlugin(
     {
       name: WorkspaceName,
-      component: function MyQueriesProvider({ children }): any {
+      component: function MyQueriesProvider({ children }): React.ReactElement {
         return React.createElement(React.Fragment, null, children);
       },
       activate: activatePlugin,

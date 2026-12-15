@@ -300,6 +300,8 @@ export type CreateNamespaceOptions = {
   };
 };
 
+type CreateCollectionOptions = Parameters<DataService['createCollection']>[1];
+
 export async function handleFLE2Options(
   ds: Pick<DataService, 'createDataKey'>,
   options?: CreateNamespaceOptions['options']
@@ -308,59 +310,60 @@ export async function handleFLE2Options(
     return options;
   }
 
-  options = { ...options };
+  const {
+    encryptedFields: encryptedFieldsSource,
+    keyEncryptionKey: keyEncryptionKeySource,
+    kmsProvider,
+    ...createOptions
+  } = options;
 
-  if (options.encryptedFields) {
+  if (!encryptedFieldsSource) {
+    return createOptions;
+  }
+
+  let encryptedFields: Record<string, unknown>;
+  try {
+    encryptedFields = await parse(encryptedFieldsSource, {
+      mode: ParseMode.Loose,
+    });
+  } catch (err) {
+    throw new Error(
+      `Could not parse encryptedFields config: ${toError(err).message}`
+    );
+  }
+
+  if (Object.keys(encryptedFields).length === 0) {
+    return createOptions;
+  }
+
+  if (kmsProvider) {
+    // If keys are missing from the encryptedFields config,
+    // generate them as part of the collection creation operation.
+    let keyEncryptionKey: unknown;
     try {
-      options.encryptedFields = await parse(options.encryptedFields, {
+      keyEncryptionKey = await parse(keyEncryptionKeySource || '{}', {
         mode: ParseMode.Loose,
       });
     } catch (err) {
       throw new Error(
-        `Could not parse encryptedFields config: ${toError(err).message}`
+        `Could not parse keyEncryptionKey: ${toError(err).message}`
       );
     }
 
-    if (Object.keys(options.encryptedFields as any).length === 0) {
-      delete options.encryptedFields;
-    } else if (options.kmsProvider) {
-      // If keys are missing from the encryptedFields config,
-      // generate them as part of the collection creation operation.
-      let keyEncryptionKey;
-      try {
-        keyEncryptionKey = await parse(options.keyEncryptionKey || '{}', {
-          mode: ParseMode.Loose,
-        });
-      } catch (err) {
-        throw new Error(
-          `Could not parse keyEncryptionKey: ${toError(err).message}`
-        );
-      }
-
-      const fields = (options.encryptedFields as any)?.fields;
-      if (Array.isArray(fields)) {
-        const keyCreationPromises = [];
-        for (const field of fields) {
-          if (field.keyId) continue;
-          keyCreationPromises.push(
-            (async () => {
-              field.keyId = await ds.createDataKey(options.kmsProvider!, {
-                masterKey: keyEncryptionKey,
-              });
-            })()
-          );
-        }
-        await Promise.all(keyCreationPromises);
-      }
+    const fields: unknown = encryptedFields.fields;
+    if (Array.isArray(fields)) {
+      await Promise.all(
+        fields.map(async (field: { keyId?: unknown }) => {
+          if (field.keyId) return;
+          field.keyId = await ds.createDataKey(kmsProvider, {
+            masterKey: keyEncryptionKey,
+          });
+        })
+      );
     }
-  } else {
-    delete options.encryptedFields;
   }
 
-  delete options.kmsProvider;
-  delete options.keyEncryptionKey;
-
-  return options;
+  return { ...createOptions, encryptedFields };
 }
 
 export const createNamespace = (
@@ -390,7 +393,11 @@ export const createNamespace = (
 
       const options = await handleFLE2Options(ds, data.options);
 
-      await ds.createCollection(namespace, (options as any) ?? {});
+      // The form only collects loosely typed values; the server validates them.
+      await ds.createCollection(
+        namespace,
+        (options ?? {}) as CreateCollectionOptions
+      );
 
       const trackEvent = {
         has_collation: !!data.options.collation,

@@ -78,7 +78,7 @@ export function formatCSVLine(
 }
 
 export function stringifyCSVValue(
-  value: any,
+  value: unknown,
   {
     delimiter,
     escapeFormulae = true,
@@ -106,7 +106,7 @@ export function stringifyCSVValue(
 
     if (Object.prototype.toString.call(value) === '[object Date]') {
       try {
-        return value.toISOString();
+        return (value as Date).toISOString();
       } catch {
         return String(value);
       }
@@ -114,8 +114,8 @@ export function stringifyCSVValue(
 
     // When parsing with relaxed: false we won't see numbers here, but it is
     // good to keep it here so that this function works in both scenarios.
-    if (['number', 'boolean'].includes(typeof value)) {
-      return formatCSVValue(value.toString() as string, {
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return formatCSVValue(value.toString(), {
         delimiter,
         escapeFormulae,
       });
@@ -130,18 +130,18 @@ export function stringifyCSVValue(
   }
 
   if (['Long', 'Int32', 'Double'].includes(bsonType)) {
-    return value.toString();
+    return (value as Long | Int32 | Double).toString();
   }
 
-  if (value.toHexString) {
+  if ((value as Partial<ObjectId | UUID>).toHexString) {
     // ObjectId and UUID both have toHexString() which does exactly what we want
-    return value.toHexString();
+    return (value as ObjectId | UUID).toHexString();
   }
 
   if (bsonType === 'Binary') {
     // This should base64 encode the value which can't contain the delimiter,
     // line breaks or quotes
-    return value.toJSON() as string;
+    return (value as Binary).toJSON();
   }
 
   if (bsonType === 'BSONRegExp') {
@@ -154,12 +154,12 @@ export function stringifyCSVValue(
 
   if (bsonType === 'Decimal128') {
     // This should turn it into a number string with exponent
-    return value.toString();
+    return (value as Decimal128).toString();
   }
 
   if (bsonType === 'Timestamp') {
     // This should turn it into a number string
-    return value.toString();
+    return (value as Timestamp).toBigInt().toString();
   }
 
   if (bsonType === 'MinKey') {
@@ -313,16 +313,16 @@ export function detectCSVFieldType(
 export function placeValue(
   doc: Document,
   path: PathPart[],
-  value: any,
+  value: unknown,
   overwrite?: boolean
-): any {
+): unknown {
   if (path.length === 0) {
     return;
   }
 
   const lastPart = path[path.length - 1];
 
-  const ensure = (parentValue: any): any => {
+  const ensure = (parentValue: unknown): unknown => {
     return path.length === 1
       ? doc
       : placeValue(doc, path.slice(0, path.length - 1), parentValue);

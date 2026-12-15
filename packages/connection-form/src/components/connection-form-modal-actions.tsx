@@ -42,10 +42,10 @@ export type ConnectionFormModalActionsProps = {
   errors: ConnectionFormError[];
   warnings: ConnectionFormWarning[];
 
-  onCancel?(): void;
-  onSave?(): void;
-  onSaveAndConnect?(): void;
-  onConnect?(): void;
+  onCancel?: () => void;
+  onSave?: () => void;
+  onSaveAndConnect?: () => void;
+  onConnect?: () => void;
 };
 
 export function ConnectionFormModalActions({

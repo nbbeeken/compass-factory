@@ -1,7 +1,12 @@
-import stream, { Readable, type Writable, Transform } from 'node:stream';
-import { toError } from '@mongodb-js/compass-events';
+import stream, {
+  Readable,
+  type Writable,
+  Transform,
+  type TransformCallback,
+} from 'node:stream';
 import { EJSON } from 'bson';
 import type { Document } from 'bson';
+import { toError } from '@mongodb-js/compass-events';
 import toNS from '@mongodb-js/mongodb-ns';
 import type { DataService } from '@mongodb-js/mongodb-data-service';
 import type { PreferencesAccess } from '@mongodb-js/compass-preferences-model/provider';
@@ -110,11 +115,7 @@ class CSVRowStream extends Transform {
     this.escapeFormulae = escapeFormulae;
   }
 
-  _transform(
-    chunk: Document,
-    enc: unknown,
-    cb: (err: null | Error, ejson?: any) => void
-  ) {
+  _transform(chunk: Document, enc: unknown, cb: TransformCallback) {
     this.docsWritten++;
     // We don't debug on every line passed as it will significantly slow down the
     // export, however this is useful when diagnosing issues.
@@ -180,8 +181,8 @@ async function _exportCSV({
       [input, rowStream, output],
       ...(abortSignal ? [{ signal: abortSignal }] : [])
     );
-  } catch (err: any) {
-    if (err.code === 'ABORT_ERR') {
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ABORT_ERR') {
       return {
         docsWritten: rowStream.docsWritten,
         aborted: true,
@@ -202,11 +203,7 @@ class EJSONStream extends Transform {
     super({ objectMode: true });
   }
 
-  _transform(
-    chunk: { value: Document },
-    enc: unknown,
-    cb: (err: null | Error, ejson: any) => void
-  ) {
+  _transform(chunk: { value: Document }, enc: unknown, cb: TransformCallback) {
     // We don't debug on every line passed as it will significantly slow down the
     // export, however this is useful when diagnosing issues.
     //debug('EJSONStream', { chunk });
@@ -229,11 +226,7 @@ class ColumnStream extends Transform {
     this.progressCallback = progressCallback;
   }
 
-  _transform(
-    chunk: Document,
-    enc: unknown,
-    cb: (err: null | Error, ejson: any) => void
-  ) {
+  _transform(chunk: Document, enc: unknown, cb: TransformCallback) {
     // We don't debug on every line passed as it will significantly slow down the
     // export, however this is useful when diagnosing issues.
     //debug('ColumnStream', { chunk });
@@ -317,8 +310,8 @@ export async function exportCSVFromAggregation({
         progressCallback: exportOptions.progressCallback,
         tempFile,
       }));
-    } catch (err: any) {
-      if (err.code === 'ABORT_ERR') {
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ABORT_ERR') {
         // aborted while still in the download phase, so no docs written yet
         return {
           docsWritten: 0,
@@ -368,8 +361,8 @@ export async function exportCSVFromQuery({
         progressCallback: exportOptions.progressCallback,
         tempFile,
       }));
-    } catch (err: any) {
-      if (err.code === 'ABORT_ERR') {
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ABORT_ERR') {
         // aborted while still in the download phase, so no docs written yet
         return {
           docsWritten: 0,
