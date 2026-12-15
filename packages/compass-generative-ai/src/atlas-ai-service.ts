@@ -84,6 +84,10 @@ function hasExtraneousKeys(obj: any, expectedKeys: string[]) {
   return Object.keys(obj).some((key) => !expectedKeys.includes(key));
 }
 
+function requestUrl(input: string | URL | Request): string {
+  return input instanceof Request ? input.url : input.toString();
+}
+
 export function validateAIQueryResponse(
   response: any
 ): asserts response is AIQuery {
@@ -265,7 +269,7 @@ export class AtlasAiService {
         // The `baseUrl` can be dynamically changed, but `createOpenAI`
         // doesn't allow us to change it after initial call. Instead
         // we're going to update it every time the fetch call happens
-        const uri = String(url).replace(
+        const uri = requestUrl(url).replace(
           PLACEHOLDER_BASE_URL,
           this.atlasService.assistantApiEndpoint()
         );
@@ -277,7 +281,7 @@ export class AtlasAiService {
       apiKey: '',
       baseURL: PLACEHOLDER_BASE_URL,
       fetch: (url, init) => {
-        const uri = String(url).replace(
+        const uri = requestUrl(url).replace(
           PLACEHOLDER_BASE_URL,
           this.atlasService.assistantApiEndpoint()
         );
