@@ -1,16 +1,18 @@
 import React, { useCallback, useMemo } from 'react';
 import type { ItemAction } from '@mongodb-js/compass-components';
 import { ItemActionGroup } from '@mongodb-js/compass-components';
+import type HadronDocument from '@mongodb-js/hadron-document';
+import type { DocumentTableRowNode } from './cell-editor';
+import type { GridContext } from './document-table-view';
 
 type RowActionsRendererProps = {
-  api?: any;
-  value?: any;
-  node?: any;
-  context?: any;
-  data?: any;
+  value?: DocumentTableRowNode['data'];
+  node: DocumentTableRowNode;
+  context: GridContext;
+  data: DocumentTableRowNode['data'];
   nested?: boolean;
   isEditable: boolean;
-  copyToClipboard: (data: any) => void;
+  copyToClipboard: (doc: HadronDocument) => void;
 };
 
 type RowAction = 'edit' | 'remove' | 'clone' | 'copy';

@@ -71,8 +71,8 @@ const CompassDocumentsPluginProvider = registerCompassPlugin(
 export const CompassDocumentsPlugin = {
   name: 'Documents' as const,
   provider: CompassDocumentsPluginProvider,
-  content: DocumentList as any, // as any because of reflux store
-  header: CrudTabTitle as any, // as any because of reflux store
+  content: DocumentList as React.FunctionComponent /* reflux store */,
+  header: CrudTabTitle as React.FunctionComponent /* reflux store */,
 };
 
 export default DocumentList;

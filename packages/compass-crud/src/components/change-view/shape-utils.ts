@@ -1,13 +1,13 @@
 import { getBsonType } from '@mongodb-js/hadron-type-checker';
 
-export function isSimpleObject(value: any) {
+export function isSimpleObject(value: unknown) {
   return (
     Object.prototype.toString.call(value) === '[object Object]' &&
     !getBsonType(value)
   );
 }
 
-export function getValueShape(value: any): 'array' | 'object' | 'leaf' {
+export function getValueShape(value: unknown): 'array' | 'object' | 'leaf' {
   if (Array.isArray(value)) {
     return 'array';
   }

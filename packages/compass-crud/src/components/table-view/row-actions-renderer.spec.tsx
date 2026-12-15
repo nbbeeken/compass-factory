@@ -21,14 +21,14 @@ describe('<RowActionsRenderer />', function () {
   describe('#render', function () {
     it('renders all action buttons at top-level', function () {
       const rowNode = getNode({ field1: 'value' });
-      const value = rowNode.data.hadronDocument.get('field1');
+      const value = rowNode.data;
 
       render(
         <RowActionsRenderer
           value={value}
           node={rowNode}
-          context={undefined}
-          data={undefined}
+          context={getContext([])}
+          data={rowNode.data}
           nested={false}
           copyToClipboard={sinon.spy()}
           isEditable
@@ -43,14 +43,14 @@ describe('<RowActionsRenderer />', function () {
 
     it('renders only edit button when nested', function () {
       const rowNode = getNode({ field1: 'value' });
-      const value = rowNode.data.hadronDocument.get('field1');
+      const value = rowNode.data;
 
       render(
         <RowActionsRenderer
           value={value}
           node={rowNode}
-          context={undefined}
-          data={undefined}
+          context={getContext([])}
+          data={rowNode.data}
           nested={true}
           copyToClipboard={sinon.spy()}
           isEditable
@@ -65,14 +65,14 @@ describe('<RowActionsRenderer />', function () {
 
     it('does not render buttons when not editable', function () {
       const rowNode = getNode({ field1: 'value' });
-      const value = rowNode.data.hadronDocument.get('field1');
+      const value = rowNode.data;
 
       render(
         <RowActionsRenderer
           value={value}
           node={rowNode}
-          context={undefined}
-          data={undefined}
+          context={getContext([])}
+          data={rowNode.data}
           nested={true}
           copyToClipboard={sinon.spy()}
           isEditable={false}
@@ -90,7 +90,7 @@ describe('<RowActionsRenderer />', function () {
     it('clicking edit button calls context.addFooter with editing', function () {
       const rowNode = getNode({ field1: 'value' });
       const data = rowNode.data;
-      const value = rowNode.data.hadronDocument.get('field1');
+      const value = rowNode.data;
       const context = getContext([]);
 
       render(
@@ -117,7 +117,7 @@ describe('<RowActionsRenderer />', function () {
     it('clicking clone button calls context.handleClone', function () {
       const rowNode = getNode({ field1: 'value' });
       const data = rowNode.data;
-      const value = rowNode.data.hadronDocument.get('field1');
+      const value = rowNode.data;
       const context = getContext([]);
 
       render(
@@ -142,7 +142,7 @@ describe('<RowActionsRenderer />', function () {
     it('clicking delete button calls context.addFooter with deleting', function () {
       const rowNode = getNode({ field1: 'value' });
       const data = rowNode.data;
-      const value = rowNode.data.hadronDocument.get('field1');
+      const value = rowNode.data;
       const context = getContext([]);
 
       render(
@@ -169,7 +169,7 @@ describe('<RowActionsRenderer />', function () {
     it('clicking edit button when nested calls context.addFooter with editing', function () {
       const rowNode = getNode({ field1: 'value' });
       const data = rowNode.data;
-      const value = rowNode.data.hadronDocument.get('field1');
+      const value = rowNode.data;
       const context = getContext([]);
 
       render(

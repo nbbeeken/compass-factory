@@ -85,7 +85,7 @@ const VirtualizedDocumentListView: React.FC<
       if (typeof _doc?.isRoot === 'function' && _doc?.isRoot()) {
         return _doc as HadronDocument;
       }
-      return new HadronDocument(_doc as any);
+      return new HadronDocument(_doc as BSONObject);
     });
   }, [_docs]);
 

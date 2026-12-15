@@ -222,7 +222,8 @@ export class DocumentTableView extends React.Component<DocumentTableViewProps> {
    *     data {*} - the user provided data for the row in question
    */
   onCellDoubleClicked(event: CellDoubleClickedEvent) {
-    this.addFooter(event.node, event.data, 'editing');
+    const node: DocumentTableRowNode = event.node;
+    this.addFooter(node, node.data, 'editing');
   }
 
   /**
@@ -712,8 +713,8 @@ export class DocumentTableView extends React.Component<DocumentTableViewProps> {
   updateWidth = (params: RowClassParams) => {
     if (!this.gridApi) return;
     const allColumns = this.gridApi.getColumns() ?? [];
-    const rootPanel = document.querySelector('.ag-root-wrapper');
-    const tableWidth = rootPanel ? (rootPanel as any).offsetWidth : 0;
+    const rootPanel = document.querySelector<HTMLElement>('.ag-root-wrapper');
+    const tableWidth = rootPanel ? rootPanel.offsetWidth : 0;
     if (
       params.node.data.state === 'editing' ||
       params.node.data.state === 'deleting'
@@ -735,11 +736,13 @@ export class DocumentTableView extends React.Component<DocumentTableViewProps> {
    */
   addFooters() {
     /* Add footers for modified rows */
-    this.gridApi?.forEachNodeAfterFilterAndSort((node) => {
-      if (node.data.hadronDocument.isModified()) {
-        this.addFooter(node, node.data, 'editing');
+    this.gridApi?.forEachNodeAfterFilterAndSort(
+      (node: DocumentTableRowNode) => {
+        if (node.data.hadronDocument.isModified()) {
+          this.addFooter(node, node.data, 'editing');
+        }
       }
-    });
+    );
   }
 
   createPlaceholderHeader(isArray: boolean, path: (string | number)[]) {

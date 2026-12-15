@@ -14,7 +14,7 @@ import {
   getIdSelector,
 } from '@mongodb-js/compass-components';
 import { toJSString } from '@mongodb-js/shell-bson-parser';
-import type { Document } from 'bson';
+import type HadronDocument from '@mongodb-js/hadron-document';
 import type { BSONObject } from '../stores/crud-store';
 import { ReadonlyFilter } from './readonly-filter';
 import ReadonlyDocument from './readonly-document';
@@ -67,7 +67,7 @@ type BulkDeleteModalProps = {
   documentCount?: number;
   filter: BSONObject;
   namespace: string;
-  sampleDocuments: Document[];
+  sampleDocuments: HadronDocument[];
   onCancel: () => void;
   onConfirmDeletion: () => void;
   onExportToLanguage: () => void;
@@ -88,7 +88,7 @@ const BulkDeleteModal: React.FunctionComponent<BulkDeleteModalProps> = ({
       {sampleDocuments.map((doc, i) => {
         return (
           <KeylineCard key={i} className={cx(documentContainerStyles)}>
-            <ReadonlyDocument doc={doc as any} />
+            <ReadonlyDocument doc={doc} />
           </KeylineCard>
         );
       })}

@@ -84,9 +84,9 @@ export function getSafeIntegerViolationMessage(
     : 'Numbers exceed the safe integer range.';
 }
 
-const ALLOWED_SORT_VALUES = new Set([1, -1, 'asc', 'desc']);
+const ALLOWED_SORT_VALUES = new Set<unknown>([1, -1, 'asc', 'desc']);
 
-function isValidSortDirection(direction: any): boolean {
+function isValidSortDirection(direction: unknown): boolean {
   return (
     ALLOWED_SORT_VALUES.has(direction) ||
     (typeof direction === 'object' &&
@@ -98,7 +98,7 @@ function isValidSortDirection(direction: any): boolean {
 
 export async function validateSort(input: string) {
   try {
-    const value = await parse(input, {
+    const value: unknown = await parse(input, {
       mode: ParseMode.Loose,
     });
     if (value === '') {

@@ -12,7 +12,6 @@ import HadronDocument, {
 import type { PreferencesAccess } from '@mongodb-js/compass-preferences-model/provider';
 import { capMaxTimeMSAtPreferenceLimit } from '@mongodb-js/compass-preferences-model/provider';
 import { ParseMode, toJSString, parse } from '@mongodb-js/shell-bson-parser';
-import type { Stage } from '@mongodb-js/explain-plan-helper';
 import { ExplainPlan } from '@mongodb-js/explain-plan-helper';
 import { EJSON } from 'bson';
 import type {
@@ -89,7 +88,7 @@ export type CrudActions = {
     doc: Document,
     element: Element,
     editParams?: {
-      colId: string;
+      colId: string | number;
       rowIndex: number;
     }
   ): void;
@@ -163,7 +162,7 @@ export const fetchDocuments: (
       const { __doc, __size, ...rest } = doc;
       let hadronDoc: HadronDocument;
       if (__doc && __size && Object.keys(rest).length === 0) {
-        hadronDoc = new HadronDocument(__doc);
+        hadronDoc = new HadronDocument(__doc as Record<string, unknown>);
         hadronDoc.size = Number(__size);
       } else {
         hadronDoc = new HadronDocument(doc);
@@ -424,7 +423,8 @@ class CrudStoreImpl
     }
   ) {
     super(options);
-    this.listenables = options.actions as any; // TODO: The types genuinely mismatch here
+    // reflux-core concats listenables into an array either way
+    this.listenables = [options.actions];
     this.favoriteQueriesStorage = services.favoriteQueryStorage;
     this.recentQueriesStorage = services.recentQueryStorage;
     this.dataService = services.dataService;
@@ -602,7 +602,9 @@ class CrudStoreImpl
     if (id !== undefined) {
       doc.onRemoveStart();
       try {
-        await this.dataService.deleteOne(this.state.ns, { _id: id as any });
+        // The driver's Filter type assumes ObjectId _ids
+        const filter: BSONObject = { _id: id };
+        await this.dataService.deleteOne(this.state.ns, filter);
         // emit on the document(list view) and success state(json view)
         doc.onRemoveSuccess();
         const payload = { view: this.state.view, ns: this.state.ns };
@@ -1846,7 +1848,7 @@ class CrudStoreImpl
           abortSignal: signal,
         })
         .then((rawExplainPlan) => {
-          const explainPlan = new ExplainPlan(rawExplainPlan as Stage);
+          const explainPlan = new ExplainPlan(rawExplainPlan);
           this.setState({
             isCollectionScan: explainPlan.isCollectionScan,
           });
@@ -2287,11 +2289,11 @@ export function activateDocumentsPlugin(
     });
   }
 
-  if ((options.query as any)?.update) {
-    // This will be set if the user clicked a bulk update query on the My Queries page
-    const initialUpdate: BSONObject | undefined = (options.query as any)
-      ?.update;
-    const updateText = initialUpdate ? toJSString(initialUpdate) : undefined;
+  // This will be set if the user clicked a bulk update query on the My Queries page
+  const initialUpdate = (options.query as { update?: BSONObject } | undefined)
+    ?.update;
+  if (initialUpdate) {
+    const updateText = toJSString(initialUpdate);
 
     queueMicrotask(() => {
       void store.openBulkUpdateModal(updateText);
@@ -2329,7 +2331,8 @@ export async function findAndModifyWithFLEFallback(
   object: { $set?: BSONObject; $unset?: BSONObject } | BSONObject | BSONArray,
   modificationType: 'update' | 'replace'
 ): Promise<ErrorOrResult> {
-  let error: (Error & { codeName?: string; code?: any }) | undefined;
+  let error:
+    (Error & { codeName?: string; code?: number | string }) | undefined;
 
   const options = {
     returnDocument: 'after',
@@ -2363,11 +2366,9 @@ export async function findAndModifyWithFLEFallback(
     }
 
     try {
-      const docs = await ds.find(
-        ns,
-        { _id: query._id as any },
-        { promoteValues: false }
-      );
+      // The driver's Filter type assumes ObjectId _ids
+      const filter: BSONObject = { _id: query._id };
+      const docs = await ds.find(ns, filter, { promoteValues: false });
       return [undefined, docs[0]] as ErrorOrResult;
     } catch {
       /* fallthrough */
