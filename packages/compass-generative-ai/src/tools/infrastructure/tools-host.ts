@@ -272,7 +272,7 @@ export class ToolsHost {
         return;
       }
       default:
-        throw new Error(`Unknown method: ${method}`);
+        throw new Error(`Unknown method: ${String(method)}`);
     }
   }
 

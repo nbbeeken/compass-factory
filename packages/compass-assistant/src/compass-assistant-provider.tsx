@@ -318,7 +318,7 @@ function hasConnectionId(obj: unknown): obj is { connectionId: string } {
     typeof obj === 'object' &&
     obj !== null &&
     'connectionId' in obj &&
-    typeof (obj as any).connectionId === 'string'
+    typeof obj.connectionId === 'string'
   );
 }
 
@@ -997,8 +997,10 @@ export function createDefaultChat({
               if (init?.body) {
                 // TODO: Temporary hack to transform developer role to system role
                 // before sending the request. Should be removed once our backend supports it.
-                const body = JSON.parse(init?.body as string);
-                body.input = body.input.map((message: any) => {
+                const body = JSON.parse(init.body as string) as {
+                  input: { role?: string }[];
+                };
+                body.input = body.input.map((message) => {
                   if (message.role === 'developer') {
                     return {
                       ...message,

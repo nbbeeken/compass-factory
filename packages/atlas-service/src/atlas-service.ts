@@ -227,13 +227,15 @@ export class AtlasService {
 }
 
 function assertAutomationAgentRequestResponse(
-  json: any,
+  json: unknown,
   opType: string
 ): asserts json is { _id: string; requestType: string } {
   if (
+    typeof json === 'object' &&
+    json !== null &&
     Object.prototype.hasOwnProperty.call(json, '_id') &&
     Object.prototype.hasOwnProperty.call(json, 'requestType') &&
-    json.requestType === opType
+    (json as { requestType: unknown }).requestType === opType
   ) {
     return;
   }
@@ -243,14 +245,16 @@ function assertAutomationAgentRequestResponse(
 }
 
 function assertAutomationAgentAwaitResponse<T>(
-  json: any,
+  json: unknown,
   opType: string
 ): asserts json is { _id: string; requestType: string; response: T[] } {
   if (
+    typeof json === 'object' &&
+    json !== null &&
     Object.prototype.hasOwnProperty.call(json, '_id') &&
     Object.prototype.hasOwnProperty.call(json, 'requestType') &&
     Object.prototype.hasOwnProperty.call(json, 'response') &&
-    json.requestType === opType
+    (json as { requestType: unknown }).requestType === opType
   ) {
     return;
   }

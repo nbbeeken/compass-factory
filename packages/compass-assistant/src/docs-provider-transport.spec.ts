@@ -380,7 +380,7 @@ describe('DocsProviderTransport', function () {
             apiKey: '',
             baseURL: 'http://example.com',
             fetch: (_url, init) => {
-              requestBodies.push(String(init?.body));
+              requestBodies.push(init?.body as string);
               return Promise.resolve(
                 new Response(stream, {
                   headers: { 'content-type': 'text/event-stream' },

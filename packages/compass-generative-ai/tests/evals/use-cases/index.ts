@@ -1,5 +1,6 @@
 import toNS from '@mongodb-js/mongodb-ns';
-import { UUID } from 'bson';
+import { UUID, type Document } from 'bson';
+import type { SimplifiedSchema } from '@mongodb-js/mongodb-schema';
 
 import airbnbListings from '../fixtures/airbnb.listingsAndReviews';
 import berlinBars from '../fixtures/berlin.cocktailbars';
@@ -30,8 +31,8 @@ export type GenAiUsecase = {
 
 type DatasetSamples = {
   [key: string]: {
-    sampleDocuments: unknown[];
-    schema: Record<string, unknown>;
+    sampleDocuments: Document[];
+    schema: SimplifiedSchema;
   };
 };
 

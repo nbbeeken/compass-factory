@@ -13,10 +13,12 @@ export type IntercomMetadata = {
   app_stage?: string;
 };
 
-type WindowWithIntercomGlobals = Window &
+type IntercomFunction = (command: string, ...args: unknown[]) => void;
+
+export type WindowWithIntercomGlobals = Window &
   typeof globalThis & {
-    Intercom?: (...args: any[]) => any;
-    attachEvent?: (...args: any[]) => any;
+    Intercom?: IntercomFunction;
+    attachEvent?: (event: string, listener: () => void) => void;
   };
 
 export function buildIntercomScriptUrl(appId: string): string {
@@ -81,13 +83,12 @@ export class IntercomScript {
       } else {
         const d = win.document;
 
-        // eslint-disable-next-line no-var
-        var i: any = function () {
+        const i = function () {
           // eslint-disable-next-line prefer-rest-params
           i.c(arguments);
         };
-        i.q = [];
-        i.c = function (args: any) {
+        i.q = [] as IArguments[];
+        i.c = function (args: IArguments) {
           i.q.push(args);
         };
         win.Intercom = i;
