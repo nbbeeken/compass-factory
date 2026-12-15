@@ -37,9 +37,16 @@ export {
  *
  * @internal
  */
+type TestMongoDBInstanceProps = Partial<
+  Omit<MongoDBInstanceProps, 'databases'>
+> & {
+  // The databases collection creates its models from plain attributes
+  databases?: Record<string, unknown>[];
+};
+
 export class TestMongoDBInstanceManager extends MongoDBInstancesManager {
   private _instance: MongoDBInstance;
-  constructor(instanceProps = {} as Partial<MongoDBInstanceProps>) {
+  constructor(instanceProps: TestMongoDBInstanceProps = {}) {
     super();
     if (!instanceProps.preferences) {
       instanceProps.preferences = {
@@ -50,7 +57,9 @@ export class TestMongoDBInstanceManager extends MongoDBInstancesManager {
         },
       } as unknown as PreferencesAccess;
     }
-    this._instance = new MongoDBInstance(instanceProps as MongoDBInstanceProps);
+    this._instance = new MongoDBInstance(
+      instanceProps as unknown as MongoDBInstanceProps
+    );
   }
   getMongoDBInstanceForConnection() {
     return this._instance;
@@ -175,7 +184,7 @@ export const NamespaceProvider = createServiceProvider(
   }: {
     children?: React.ReactNode;
     namespace: string;
-    onNamespaceFallbackSelect?(namespace: string | null): void;
+    onNamespaceFallbackSelect?: (namespace: string | null) => void;
   }) {
     const onNamespaceFallbackSelectRef = useRef(onNamespaceFallbackSelect);
     onNamespaceFallbackSelectRef.current = onNamespaceFallbackSelect;

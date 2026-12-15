@@ -86,8 +86,9 @@ export type { MenuItemProps } from '@leafygreen-ui/menu';
 // If a leafygreen Menu (and therefore MenuItems) makes its way into a <form>,
 // clicking on a menu item will submit that form. This is because it uses a button
 // tag without specifying a type and buttons by default have type="submit".
-(MenuItem as any).defaultProps = {
-  ...(MenuItem as any).defaultProps,
+const menuItemStatics = MenuItem as { defaultProps?: Record<string, unknown> };
+menuItemStatics.defaultProps = {
+  ...menuItemStatics.defaultProps,
   type: 'button',
 };
 
@@ -118,8 +119,8 @@ const Icon = ({
 };
 Icon.isGlyph = true;
 
-delete (MarketingModal as React.ComponentType<any>).propTypes;
-delete (Checkbox as React.ComponentType<any>).propTypes;
+delete (MarketingModal as { propTypes?: unknown }).propTypes;
+delete (Checkbox as { propTypes?: unknown }).propTypes;
 
 // We wrap these so that we can add the utm_source and utm_medium parameters to
 // all hrefs.

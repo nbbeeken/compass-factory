@@ -442,10 +442,7 @@ function createWrapper(
                                   onExtraConnectionDataRequest={
                                     options.onExtraConnectionDataRequest ??
                                     (() => {
-                                      return Promise.resolve([{}, null] as [
-                                        any,
-                                        null,
-                                      ]);
+                                      return Promise.resolve([{}, null]);
                                     })
                                   }
                                   onAutoconnectInfoRequest={
@@ -585,7 +582,7 @@ function renderHookWithConnections<HookProps, HookResult>(
     true,
     wrapper
   );
-  const result = renderHook(cb, { wrapper: Wrapper as any, initialProps });
+  const result = renderHook(cb, { wrapper: Wrapper, initialProps });
   return { ...wrapperState, ...result };
 }
 
@@ -614,9 +611,14 @@ async function waitForConnect(
 
 function createConnectionInfoWrapper(
   connectionId: string,
-  ReactTestingLibraryWrapper: React.ComponentType
+  ReactTestingLibraryWrapper: ComponentWithChildren
 ) {
-  return function ConnectionInfoWrapper({ children, ...props }: any) {
+  return function ConnectionInfoWrapper({
+    children,
+    ...props
+  }: {
+    children?: React.ReactNode;
+  }) {
     return (
       <ConnectionInfoProvider connectionInfoId={connectionId}>
         <ReactTestingLibraryWrapper {...props}>
@@ -638,7 +640,7 @@ async function renderWithActiveConnection(
 ) {
   const ConnectionInfoWrapper = createConnectionInfoWrapper(
     connectionInfo.id,
-    Wrapper as React.ComponentType
+    Wrapper
   );
   const renderResult = renderWithConnections(ui, {
     ...options,
@@ -663,7 +665,7 @@ async function renderHookWithActiveConnection<HookProps, HookResult>(
 ) {
   const ConnectionInfoWrapper = createConnectionInfoWrapper(
     connectionInfo.id,
-    Wrapper as React.ComponentType
+    Wrapper
   );
   const renderHookResult = renderHookWithConnections(cb, {
     ...options,
@@ -695,7 +697,12 @@ function createPluginWrapper<
       initialPluginProps ?? ({} as any)
     ));
     return (
-      <Provider store={plugin.store} context={plugin.context}>
+      <Provider
+        // Plugin stores are untyped in app-registry; every plugin rendered
+        // through this helper is expected to have a redux store
+        store={plugin.store as React.ComponentProps<typeof Provider>['store']}
+        context={plugin.context}
+      >
         <ReactTestingLibraryWrapper {...props}>
           {children}
         </ReactTestingLibraryWrapper>

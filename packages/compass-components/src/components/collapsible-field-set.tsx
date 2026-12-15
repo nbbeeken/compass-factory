@@ -68,7 +68,7 @@ export const CollapsibleFieldSet = ({
                     </Link>
                   )}
                 </>
-              ) as any) // LG Checkbox expects a string description, but we use Description component to include helpUrl.
+              ) as unknown as string) // LG Checkbox expects a string description, but we use Description component to include helpUrl.
         }
         checked={toggled}
         id={id}

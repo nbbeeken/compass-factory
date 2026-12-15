@@ -80,7 +80,7 @@ interface DocumentsUpdatedAction {
 export const documentsUpdated = (
   connectionInfoId: ConnectionInfo['id'],
   namespace: string,
-  documents: Array<Record<string, any>>
+  documents: Array<Record<string, unknown>>
 ): ThunkAction<
   Promise<void>,
   ConnectionNamespacesState,

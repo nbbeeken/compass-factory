@@ -58,9 +58,9 @@ describe('ThemeSettings', function () {
   });
 
   it('changes shellFollowsCompassTheme value when option is clicked', function () {
-    const checkbox = within(container).getByRole('checkbox', {
+    const checkbox = within(container).getByRole<HTMLInputElement>('checkbox', {
       name: /Use Current Theme in MongoDB Shell/,
-    }) as HTMLInputElement;
+    });
     expect(checkbox.checked).to.be.false;
     userEvent.click(checkbox, undefined, {
       skipPointerEventsCheck: true,

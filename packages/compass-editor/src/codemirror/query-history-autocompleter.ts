@@ -17,7 +17,7 @@ export type SavedQuery = {
   type: string;
   lastExecuted: Date;
   queryProperties: {
-    [propertyName: string]: any;
+    [propertyName: string]: unknown;
   };
 };
 
@@ -109,7 +109,10 @@ function prepareQueries(
       }
 
       if (!isObject) {
-        if (queryValue?.length && queryValue?.length > MAX_VALUE_LENGTH) {
+        if (
+          typeof queryValue === 'string' &&
+          queryValue.length > MAX_VALUE_LENGTH
+        ) {
           return null;
         }
 
@@ -124,7 +127,7 @@ function prepareQueries(
         if (
           queryIsArray &&
           queryValue.some(
-            (value: any) =>
+            (value) =>
               typeof value !== 'object' ||
               Array.isArray(value) ||
               value.length !== 2

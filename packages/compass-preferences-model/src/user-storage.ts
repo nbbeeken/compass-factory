@@ -38,7 +38,7 @@ export class UserStorageImpl implements UserStorage {
     try {
       return await this.getUser(id);
     } catch (e) {
-      if ((e as any).code !== 'ENOENT') {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
         throw e;
       }
       return await this.createUser();

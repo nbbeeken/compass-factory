@@ -216,7 +216,7 @@ export function useContextMenuGroups(
     // Breaking the rule on purpose here: we're building a hook that works as
     // react useMemo, so deliberately spreading the `dependencies` (which is not
     // recommended usually)
-    // eslint-disable-next-line react-hooks/use-memo
+    // eslint-disable-next-line react-hooks/use-memo, react-hooks/exhaustive-deps
     [getGroupsCurrentRef, ...dependencies]
   );
   const contextMenu = useContextMenu();

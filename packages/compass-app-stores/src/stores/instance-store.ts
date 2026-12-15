@@ -84,7 +84,7 @@ export function createInstancesStore(
         dataService,
         ...refreshOptions,
       });
-    } catch (err: any) {
+    } catch (err) {
       log.warn(
         mongoLogId(1_001_000_295),
         'Instance Store',
@@ -136,7 +136,7 @@ export function createInstancesStore(
           db.fetchCollections({ dataService, force: true })
         )
       );
-    } catch (err: any) {
+    } catch (err) {
       log.warn(
         mongoLogId(1_001_000_296),
         'Instance Store',
@@ -502,7 +502,7 @@ export function createInstancesStore(
           .get(database)
           ?.collections.get(collection, 'name')
           ?.set({ _id: to });
-      } catch (err: any) {
+      } catch (err) {
         log.warn(
           mongoLogId(1_001_000_318),
           'Instance Store',

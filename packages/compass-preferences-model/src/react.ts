@@ -1,4 +1,4 @@
-import type { FunctionComponent } from 'react';
+import type { ComponentType, FunctionComponent } from 'react';
 import {
   useState,
   useEffect,
@@ -108,17 +108,19 @@ export function usePreferences<K extends (keyof AllPreferences)[]>(
   return values;
 }
 
-type FirstArgument<F> = F extends (...args: [infer A, ...any]) => any
+type FirstArgument<F> = F extends (...args: [infer A, ...unknown[]]) => unknown
   ? A
-  : F extends { new (...args: [infer A, ...any]): any }
+  : F extends { new (...args: [infer A, ...unknown[]]): unknown }
     ? A
     : never;
 
-type OptionalOmit<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+type OptionalOmit<T, K extends PropertyKey> = Omit<T, K> &
+  Partial<Pick<T, Extract<K, keyof T>>>;
 
 /** Use as: const WrappedComponent = withPreferences(Component, ['enableMaps', 'trackUsageStatistics'], React); */
 export function withPreferences<
-  C extends ((...args: any[]) => any) | { new (...args: any[]): any },
+  C extends
+    ((...args: never[]) => unknown) | { new (...args: never[]): unknown },
   K extends keyof AllPreferences,
 >(
   component: C,
@@ -129,6 +131,7 @@ export function withPreferences<
       keys.map((key) => [key, usePreference(key)])
     );
 
-    return createElement(component, { ...prefs, ...props });
+    // createElement cannot check props against the generic component type C
+    return createElement(component as ComponentType, { ...prefs, ...props });
   };
 }
