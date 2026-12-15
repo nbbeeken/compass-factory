@@ -213,9 +213,13 @@ export function activateAggregationsPlugin(
     void store.dispatch(refreshInputDocuments());
   };
 
-  on(localAppRegistry, 'generate-aggregation-from-query', (data) => {
-    void store.dispatch(generateAggregationFromQuery(data));
-  });
+  on(
+    localAppRegistry,
+    'generate-aggregation-from-query',
+    (data: Parameters<typeof generateAggregationFromQuery>[0]) => {
+      void store.dispatch(generateAggregationFromQuery(data));
+    }
+  );
 
   on(localAppRegistry, 'explain-plan-interpret-started', () => {
     store.dispatch(interpretExplainStarted());

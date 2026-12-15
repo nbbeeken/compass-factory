@@ -1,12 +1,19 @@
 import React, { useContext } from 'react';
-import type { CompassPluginComponent } from '@mongodb-js/compass-app-registry';
+import type {
+  CompassPlugin,
+  CompassPluginComponent,
+} from '@mongodb-js/compass-app-registry';
 import type { CollectionSubtab } from '@mongodb-js/workspace-info';
 import { useInitialValue } from '@mongodb-js/compass-components';
 import type { CollectionTabPluginMetadata } from '../modules/collection-tab';
 
 export interface CollectionTabPlugin {
   name: CollectionSubtab;
-  provider: CompassPluginComponent<CollectionTabPluginMetadata, any, any>;
+  provider: CompassPluginComponent<
+    CollectionTabPluginMetadata,
+    Record<string, () => unknown>,
+    CompassPlugin
+  >;
   content: React.FunctionComponent<CollectionTabPluginMetadata>;
   header: React.FunctionComponent;
   drawer?: React.FunctionComponent<CollectionTabPluginMetadata>;
@@ -21,7 +28,7 @@ type CollectionTabComponentsProviderValue = {
 const defaultComponents: CollectionTabComponentsProviderValue = {
   tabs: [],
   modals: [],
-  queryBar: (() => null) as any,
+  queryBar: () => null,
 };
 
 const CollectionTabComponentsContext =

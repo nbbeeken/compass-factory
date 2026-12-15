@@ -17,7 +17,7 @@ import {
 } from '@mongodb-js/compass-components';
 
 import semver from 'semver';
-import type { RootState } from '../../modules';
+import type { PipelineBuilderThunkDispatch, RootState } from '../../modules';
 import { changeStageOperator } from '../../modules/pipeline-builder/stage-editor';
 import type { StoreStage } from '../../modules/pipeline-builder/stage-editor';
 
@@ -276,7 +276,7 @@ export default withPreferences(
         collectionStats: state.collectionStats,
       };
     },
-    (dispatch: any, ownProps) => {
+    (dispatch: PipelineBuilderThunkDispatch, ownProps) => {
       return {
         onChange(index: number, name: string | null) {
           const snippet = dispatch(changeStageOperator(index, name ?? ''));

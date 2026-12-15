@@ -125,10 +125,10 @@ type ChangeFieldTextAction = {
   requestId: string;
 };
 
-type ChangeFieldValueAction<T = QueryProperty> = {
+type ChangeFieldValueAction = {
   type: typeof QueryBarActions.ChangeField;
-  name: T;
-  value: FormField<T>;
+  name: QueryProperty;
+  value: FormField<unknown>;
   requestId: string;
 };
 

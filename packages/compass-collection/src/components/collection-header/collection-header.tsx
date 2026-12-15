@@ -59,9 +59,12 @@ type CollectionHeaderProps = {
   sourcePipeline?: unknown[];
 };
 
-const getInsightsForPipeline = (pipeline: any[], isAtlas: boolean) => {
+const getInsightsForPipeline = (pipeline: unknown[], isAtlas: boolean) => {
   const insights = new Set<Signal>();
   for (const stage of pipeline) {
+    if (typeof stage !== 'object' || stage === null) {
+      continue;
+    }
     if ('$match' in stage) {
       const stringifiedStageValue = JSON.stringify(stage);
       if (/\$(text|regex)\b/.test(stringifiedStageValue)) {

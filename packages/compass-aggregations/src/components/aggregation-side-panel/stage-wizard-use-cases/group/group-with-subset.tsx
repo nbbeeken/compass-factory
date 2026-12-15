@@ -50,12 +50,15 @@ const SUBSET_ACCUMULATORS = {
   },
 } as const;
 
-const N_OPERATORS = Object.values(SUBSET_ACCUMULATORS).map(
+const N_OPERATORS: readonly string[] = Object.values(SUBSET_ACCUMULATORS).map(
   (acc) => acc.nOperator
 );
 
-function isGroupNOperator(k: string): k is (typeof N_OPERATORS)[number] {
-  return N_OPERATORS.includes(k as any);
+type GroupNOperator =
+  (typeof SUBSET_ACCUMULATORS)[keyof typeof SUBSET_ACCUMULATORS]['nOperator'];
+
+function isGroupNOperator(k: string): k is GroupNOperator {
+  return N_OPERATORS.includes(k);
 }
 
 const SUPPORTED_ACCUMULATORS = Object.keys(SUBSET_ACCUMULATORS);

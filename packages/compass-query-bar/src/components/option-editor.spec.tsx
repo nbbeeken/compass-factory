@@ -12,6 +12,7 @@ import type { SinonSpy } from 'sinon';
 import sinon from 'sinon';
 import { createSandboxFromDefaultPreferences } from '@mongodb-js/compass-preferences-model';
 import { DocumentList } from '@mongodb-js/compass-components';
+import type { EditorView } from '@mongodb-js/compass-editor';
 import { PreferencesProvider } from '@mongodb-js/compass-preferences-model/provider';
 import * as lenientlyFixQueryModule from '../query/leniently-fix-query';
 import { applyFromHistory } from '../stores/query-bar-reducer';
@@ -146,7 +147,9 @@ describe('OptionEditor', function () {
           .dispatchEvent(new MockPasteEvent('{ foo: 1 }'));
         expect(fixStub).to.have.been.calledOnceWith('{{ foo: 1 }}');
 
-        const editor = (screen.getByTestId('filter-editor') as any)._cm;
+        const editor = screen.getByTestId<HTMLElement & { _cm: EditorView }>(
+          'filter-editor'
+        )._cm;
         editor.dispatch(editor.state.replaceSelection('a'));
 
         resolveFix('\\{ foo: 1 ${}}');

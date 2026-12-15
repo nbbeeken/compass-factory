@@ -10,12 +10,14 @@ export type StageLike = t.ObjectExpression & {
 
 const kDisabled = Symbol('disabled');
 
+type DisableableNode = t.Node & { [kDisabled]?: boolean };
+
 export function isNodeDisabled(node: t.Node): boolean {
-  return !!(node as any)[kDisabled];
+  return !!(node as DisableableNode)[kDisabled];
 }
 
 export function setNodeDisabled(node: t.Node, value: boolean) {
-  (node as any)[kDisabled] = value;
+  (node as DisableableNode)[kDisabled] = value;
 }
 
 export function isStageLike(

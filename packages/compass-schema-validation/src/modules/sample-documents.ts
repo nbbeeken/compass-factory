@@ -57,7 +57,7 @@ export const FETCHED_VALID_DOCUMENT =
   'validation/namespace/FETCHED_VALID_DOCUMENT' as const;
 interface FetchedValidDocumentAction {
   type: typeof FETCHED_VALID_DOCUMENT;
-  document: Record<string, unknown>;
+  document: Record<string, unknown> | undefined;
 }
 
 export const FETCHING_VALID_DOCUMENT_FAILED =
@@ -70,7 +70,7 @@ export const FETCHED_INVALID_DOCUMENT =
   'validation/namespace/FETCHED_INVALID_DOCUMENT' as const;
 interface FetchedInvalidDocumentAction {
   type: typeof FETCHED_INVALID_DOCUMENT;
-  document: Record<string, unknown>;
+  document: Record<string, unknown> | undefined;
 }
 
 export const FETCHING_INVALID_DOCUMENT_FAILED =
@@ -102,14 +102,14 @@ export const fetchingSampleDocuments = (): FetchingSampleDocumentsAction => ({
 });
 
 export const fetchedValidDocument = (
-  document: Record<string, unknown>
+  document: Record<string, unknown> | undefined
 ): FetchedValidDocumentAction => ({
   type: FETCHED_VALID_DOCUMENT,
   document,
 });
 
 export const fetchedInvalidDocument = (
-  document: Record<string, unknown>
+  document: Record<string, unknown> | undefined
 ): FetchedInvalidDocumentAction => ({
   type: FETCHED_INVALID_DOCUMENT,
   document,

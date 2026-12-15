@@ -67,7 +67,7 @@ function normalizeSnippet(snippet: string): string {
 }
 
 export const getNextAvailableIndexName = (
-  indexes: SearchIndex[],
+  indexes: Pick<SearchIndex, 'name'>[],
   defaultIndexName: string
 ): string => {
   const existingNames = new Set(indexes.map((index) => index.name));

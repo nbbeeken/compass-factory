@@ -158,8 +158,8 @@ type OptionEditorProps = {
   insertEmptyDocOnFocus?: boolean;
   onChange: (value: string) => void;
   onUnsafeInteger: () => void;
-  onApply?(): void;
-  onBlur?(): void;
+  onApply?: () => void;
+  onBlur?: () => void;
   placeholder?: string | (() => HTMLElement);
   serverVersion?: string;
   value?: string;

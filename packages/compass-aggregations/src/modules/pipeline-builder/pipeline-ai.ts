@@ -326,7 +326,9 @@ export const runAIPipelineGeneration = (
         requestId,
         enableStorage: !isFLE,
       });
-    } catch (err: any) {
+    } catch (e) {
+      // Not only AtlasServiceError: other failures carry `code` and `name` instead.
+      const err = e as AtlasServiceError & { code?: number };
       cleanupAbortSignal(requestId);
       if (signal.aborted) {
         // If we already aborted so we ignore the error.
@@ -334,9 +336,9 @@ export const runAIPipelineGeneration = (
       }
       trackAndLogFailed({
         editor_view_type,
-        statusCode: (err as AtlasServiceError).statusCode || err?.code,
-        errorCode: (err as AtlasServiceError).errorCode || err?.name,
-        errorMessage: (err as AtlasServiceError).message,
+        statusCode: err.statusCode || err.code,
+        errorCode: err.errorCode || err.name,
+        errorMessage: err.message,
         errorName: 'request_error',
         track,
         log,
@@ -345,7 +347,7 @@ export const runAIPipelineGeneration = (
       });
       // We're going to reset input state with this error, show the error in the
       // toast instead
-      if ((err as AtlasServiceError).statusCode === 401) {
+      if (err.statusCode === 401) {
         openToast('ai-unauthorized', {
           variant: 'important',
           title: 'Network Error',
@@ -355,9 +357,9 @@ export const runAIPipelineGeneration = (
       }
       dispatch({
         type: AIPipelineActionTypes.AIPipelineFailed,
-        errorMessage: (err as AtlasServiceError).message,
-        statusCode: (err as AtlasServiceError).statusCode ?? -1,
-        errorCode: (err as AtlasServiceError).errorCode,
+        errorMessage: err.message,
+        statusCode: err.statusCode ?? -1,
+        errorCode: err.errorCode,
       });
       return;
     }

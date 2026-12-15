@@ -19,7 +19,7 @@ const containerStyles = css({
 
 const PipelineResultsViewControls: React.FunctionComponent<{
   value: ResultsViewType;
-  onChange(viewType: ResultsViewType): void;
+  onChange: (viewType: ResultsViewType) => void;
 }> = ({ value, onChange }) => {
   const labelId = useId();
   const controlId = useId();

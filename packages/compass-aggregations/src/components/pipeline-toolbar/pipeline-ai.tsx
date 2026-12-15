@@ -57,19 +57,19 @@ const useOnSubmitFeedback = (lastAIPipelineRequestId: string | null) => {
 
 type PipelineAIProps = {
   isAIInputVisible: boolean;
-  onHideAIInputClick(): void;
+  onHideAIInputClick: () => void;
   aiPromptText: string;
-  onChangeAIPromptText(val: string): void;
-  onSubmitText(val: string): void;
+  onChangeAIPromptText: (val: string) => void;
+  onSubmitText: (val: string) => void;
   didGenerateEmptyResults: boolean;
   didSucceed: boolean;
   isFetching: boolean;
   errorMessage?: string;
   errorCode?: string;
-  onCancelRequest(): void;
+  onCancelRequest: () => void;
   isAggregationGeneratedFromQuery: boolean;
   lastAIPipelineRequestId: string | null;
-  onResetIsAggregationGeneratedFromQuery(): void;
+  onResetIsAggregationGeneratedFromQuery: () => void;
 };
 
 export const PipelineAI: React.FunctionComponent<PipelineAIProps> = ({
@@ -95,8 +95,9 @@ export const PipelineAI: React.FunctionComponent<PipelineAIProps> = ({
   );
 
   useEffect(function () {
+    const onReset = onResetIsAggregationGeneratedFromQueryRef.current;
     return () => {
-      onResetIsAggregationGeneratedFromQueryRef.current();
+      onReset();
     };
   }, []);
   const onSubmitFeedback = useOnSubmitFeedback(lastAIPipelineRequestId);

@@ -11,6 +11,10 @@ import {
 import { bsonEqual, hasDistinctValue } from '@mongodb-js/mongodb-query-util';
 import mergeGeoFilter from './merge-geo-filter';
 
+type Filter = Record<string, unknown>;
+
+type InClause = { $in: unknown[] };
+
 type ClearValueArgs = {
   /**
    * the field of the query to set the value on.
@@ -102,7 +106,7 @@ type ToggleDistinctValueArgs = {
  * clears a field from the filter
  */
 export function clearValue(input: unknown, args: ClearValueArgs): unknown {
-  const result = clone(input) as any;
+  const result = clone(input) as Filter;
   delete result[args.field];
   return result;
 }
@@ -111,7 +115,7 @@ export function clearValue(input: unknown, args: ClearValueArgs): unknown {
  * Sets the value for the given field on the filter.
  */
 export function setValue(input: unknown, args: SetValueArgs): unknown {
-  const filter = clone(input) as any;
+  const filter = clone(input) as Filter;
   if (
     args.unsetIfSet &&
     isEqualWith(filter[args.field], args.value, bsonEqual)
@@ -131,14 +135,14 @@ export function setDistinctValues(
   input: unknown,
   args: SetDistinctValueArgs
 ): unknown {
-  let filter = clone(input) as any;
+  const filter = clone(input) as Filter;
   if (isArray(args.value)) {
     if (args.value.length > 1) {
       filter[args.field] = { $in: args.value };
     } else if (args.value.length === 1) {
       filter[args.field] = args.value[0];
     } else {
-      filter = clearValue(filter, { field: args.field });
+      return clearValue(filter, { field: args.field });
     }
     return filter;
   }
@@ -154,7 +158,7 @@ export function addDistinctValue(
   input: unknown,
   args: ToggleDistinctValueArgs
 ): unknown {
-  const filter = clone(input) as any;
+  const filter = clone(input) as Filter;
   const field = get(filter, args.field, undefined);
 
   // field not present in filter yet, add primitive value
@@ -166,9 +170,9 @@ export function addDistinctValue(
   if (isPlainObject(field)) {
     if (has(field, '$in')) {
       // add value to $in array if it is not present yet
-      const inArray = filter[args.field].$in;
+      const inArray = (filter[args.field] as InClause).$in;
       if (!includes(inArray, args.value)) {
-        filter[args.field].$in.push(args.value);
+        inArray.push(args.value);
       }
       return filter;
     }
@@ -189,7 +193,7 @@ export function removeDistinctValue(
   input: unknown,
   args: ToggleDistinctValueArgs
 ): unknown {
-  const filter = clone(input) as any;
+  const filter = clone(input) as Filter;
   const field = get(filter, args.field, undefined);
 
   if (field === undefined) {
@@ -199,11 +203,11 @@ export function removeDistinctValue(
   if (isPlainObject(field)) {
     if (has(field, '$in')) {
       // add value to $in array if it is not present yet
-      const inArray = filter[args.field].$in;
-      const newArray = pull(inArray, args.value);
+      const inClause = filter[args.field] as InClause;
+      const newArray = pull(inClause.$in, args.value);
       // if $in array was reduced to single value, replace with primitive
       if (newArray.length > 1) {
-        filter[args.field].$in = newArray;
+        inClause.$in = newArray;
       } else if (newArray.length === 1) {
         filter[args.field] = newArray[0];
       } else {
@@ -245,15 +249,14 @@ export function setRangeValues(
   input: unknown,
   args: SetRangeValueArgs
 ): unknown {
-  let filter = clone(input) as any;
-  const value: any = {};
-  let op;
+  const filter = clone(input) as Filter;
+  const value: Partial<Record<'$gte' | '$gt' | '$lte' | '$lt', unknown>> = {};
+  let op: keyof typeof value;
   // without min and max, clear the field
   const minValue = get(args, 'min', undefined);
   const maxValue = get(args, 'max', undefined);
   if (minValue === undefined && maxValue === undefined) {
-    filter = clearValue(filter, { field: args.field });
-    return filter;
+    return clearValue(filter, { field: args.field });
   }
 
   if (minValue !== undefined) {
@@ -283,8 +286,7 @@ export function mergeGeoQuery(
   input: unknown,
   args: MergeGeoQueryArgs
 ): unknown {
-  const filter = clone(input) as any;
-  return mergeGeoFilter(filter, args);
+  return mergeGeoFilter(clone(input), args);
 }
 
 /**
@@ -297,16 +299,16 @@ export function setGeoWithinValue(
   input: unknown,
   args: SetGeoWithinValueArgs
 ): unknown {
-  const filter = clone(input) as any;
-  const value: any = {};
+  const filter = clone(input) as Filter;
   const radius = get(args, 'radius', 0);
   const center = get(args, 'center', null);
 
   if (radius && center) {
-    value.$geoWithin = {
-      $centerSphere: [[center[0], center[1]], radius],
+    filter[args.field] = {
+      $geoWithin: {
+        $centerSphere: [[center[0], center[1]], radius],
+      },
     };
-    filter[args.field] = value;
     return filter;
   }
   // else if center or radius are not set, or radius is 0, clear field
