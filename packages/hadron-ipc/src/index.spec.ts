@@ -175,7 +175,9 @@ describe('call / respondTo', function () {
       this._emitter.removeAllListeners(name);
     }
     send(name: string, ...args: any[]) {
-      this._emitter.emit(name, ...args);
+      // Deliver asynchronously like real IPC, so a handler's exception cannot
+      // propagate back into the caller's send()
+      setTimeout(() => this._emitter.emit(name, ...args), 0);
     }
     isDestroyed() {
       return false;
@@ -203,5 +205,17 @@ describe('call / respondTo', function () {
     });
     const res = await call(mockIpc as any, () => {}, 'returnPassedValue', 24);
     expect(res).to.eq(24);
+  });
+
+  it('reject the call when the handler throws', async function () {
+    respondTo(mockIpc as any, 'throwsTypeError', function () {
+      throw new TypeError('Unexpected argument');
+    });
+    const err = await call(mockIpc as any, () => {}, 'throwsTypeError').then(
+      () => expect.fail('Expected call to reject'),
+      (e: unknown) => e
+    );
+    expect(err).to.be.instanceOf(TypeError);
+    expect(err).to.have.property('message', 'Unexpected argument');
   });
 });
