@@ -1718,6 +1718,21 @@ describe('Element', function () {
       });
     });
 
+    context('when the element itself was added', function () {
+      const element = new Element('email', { work: 'work@example.com' });
+      let added: Element;
+
+      before(function () {
+        added = element.insertEnd('home', 'home@example.com');
+        added.revert();
+      });
+
+      it('detaches the element from its parent', function () {
+        expect(added.parent).to.equal(null);
+        expect(element.elements?.size).to.equal(1);
+      });
+    });
+
     context('when the element itself has been added', function () {
       const doc = new Document({});
       const element = doc.insertEnd('name', 'Aphex Twin');
