@@ -120,7 +120,7 @@ async function setupWin32ProtocolHandlers(
         {
           name,
           scheme,
-          error: err?.messsage,
+          error: err?.message,
         }
       );
     }
