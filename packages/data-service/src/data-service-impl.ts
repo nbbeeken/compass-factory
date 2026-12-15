@@ -208,9 +208,9 @@ const isPromiseLike = <T>(val: unknown): val is PromiseLike<T> => {
  * @param error - The error.
  * @returns The error with message translated.
  */
-const translateErrorMessage = (error: unknown): Error | { message: string } => {
+const translateErrorMessage = (error: unknown): Error => {
   if (typeof error === 'string') {
-    return { message: error };
+    return new Error(error);
   }
 
   const e = error as { message?: string; err?: string; errmsg?: string };
