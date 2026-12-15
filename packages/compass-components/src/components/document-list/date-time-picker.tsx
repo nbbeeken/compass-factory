@@ -49,7 +49,7 @@ export function DateTimePicker({
   onChange,
 }: {
   value: string;
-  onChange(newValue: string): void;
+  onChange: (newValue: string) => void;
 }) {
   const pickerInputRef = useRef<HTMLInputElement>(null);
   const darkMode = useDarkMode();

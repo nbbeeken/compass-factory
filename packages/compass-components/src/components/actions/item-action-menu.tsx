@@ -27,8 +27,8 @@ export type ItemActionMenuProps<Action extends string> = {
    * Called to signal to the parent if the component wants to prevent becoming hidden.
    * Note: In the current implementation, this is called when a menu is opened.
    */
-  setHidable?(hideable: boolean): void;
-  onAction(actionName: Action, actionPayload?: unknown): void;
+  setHidable?: (hideable: boolean) => void;
+  onAction: (actionName: Action, actionPayload?: unknown) => void;
   // TODO: Merge className and menuClassName
   className?: string;
   menuClassName?: string;

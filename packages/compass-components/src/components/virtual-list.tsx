@@ -45,7 +45,7 @@ export type VirtualListProps<T> = {
    * after first render, starts monitoring the actual height but it is still
    * super useful to avoid a huge flicker during the initial rendering phase
    */
-  estimateItemInitialHeight(item: T, index: number): number;
+  estimateItemInitialHeight: (item: T, index: number) => number;
 
   /**
    * How many items to keep rendered outside of the visible viewport. Keeping

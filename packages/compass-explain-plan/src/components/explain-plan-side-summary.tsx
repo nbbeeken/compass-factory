@@ -85,7 +85,7 @@ type ExplainPlanSummaryProps = {
   indexKeysExamined: number;
   indexType: SerializedExplainPlan['indexType'];
   indexKeys: [string, unknown][];
-  onCreateIndexInsightClick(): void;
+  onCreateIndexInsightClick: () => void;
 };
 
 const summaryCardStyles = css({

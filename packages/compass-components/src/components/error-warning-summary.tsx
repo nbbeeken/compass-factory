@@ -82,7 +82,7 @@ const BannerWithSummary: React.FunctionComponent<
     ['data-testid']?: string;
     className?: string;
   } & (
-    | { actionText: string; onAction(): void }
+    | { actionText: string; onAction: () => void }
     | { actionText?: never; onAction?: never }
   ) &
     DismissProps
@@ -131,7 +131,7 @@ export const ErrorSummary: React.FunctionComponent<
     errors: string | string[];
     ['data-testid']?: string;
   } & (
-    | { actionText: string; onAction(): void }
+    | { actionText: string; onAction: () => void }
     | { actionText?: never; onAction?: never }
   ) &
     DismissProps
@@ -152,7 +152,7 @@ export const WarningSummary: React.FunctionComponent<
     warnings: string | string[];
     ['data-testid']?: string;
   } & (
-    | { actionText: string; onAction(): void }
+    | { actionText: string; onAction: () => void }
     | { actionText?: never; onAction?: never }
   ) &
     DismissProps

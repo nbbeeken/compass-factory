@@ -74,9 +74,9 @@ type DatabasesProps = {
   isWritable: boolean;
   isGenuineMongoDB: boolean;
   isDataLake: boolean;
-  onDeleteDatabaseClick(connectionId: string, ns: string): void;
-  onCreateDatabaseClick(connectionId: string): void;
-  onRefreshClick(connectionId: string): void;
+  onDeleteDatabaseClick: (connectionId: string, ns: string) => void;
+  onCreateDatabaseClick: (connectionId: string) => void;
+  onRefreshClick: (connectionId: string) => void;
 };
 
 const Databases: React.FunctionComponent<DatabasesProps> = ({

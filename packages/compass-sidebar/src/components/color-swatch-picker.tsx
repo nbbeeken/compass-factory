@@ -44,7 +44,7 @@ export function ColorSwatchPicker({
   onChange,
 }: {
   value: string | undefined;
-  onChange(value: string | undefined): void;
+  onChange: (value: string | undefined) => void;
 }) {
   const darkMode = useDarkMode();
   // Focus lands on the visually hidden radio, so the ring goes on its label.

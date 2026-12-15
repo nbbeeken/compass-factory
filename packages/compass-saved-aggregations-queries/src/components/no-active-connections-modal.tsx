@@ -10,7 +10,7 @@ import { closeModal } from '../stores/open-item';
 
 type NoActiveConnectionsModalProps = {
   isOpened: boolean;
-  onClose(): void;
+  onClose: () => void;
 };
 
 const NoActiveConnectionsModal: React.FunctionComponent<

@@ -332,7 +332,7 @@ const multiSignalHeaderContainerDarkModeStyles = css({
 const MultiSignalHeader: React.FunctionComponent<{
   currentIndex: number;
   total: number;
-  onIndexChange(newVal: number): void;
+  onIndexChange: (newVal: number) => void;
   darkMode?: boolean;
 }> = ({ currentIndex, total, onIndexChange, darkMode: _darkMode }) => {
   const darkMode = useDarkMode(_darkMode);

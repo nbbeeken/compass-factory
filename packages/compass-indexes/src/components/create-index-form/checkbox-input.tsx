@@ -15,7 +15,7 @@ type CheckboxInputProps = {
   description: React.ReactNode;
   disabled?: boolean;
   checked: boolean;
-  onChange(name: CheckboxOptions, newVal: boolean): void;
+  onChange: (name: CheckboxOptions, newVal: boolean) => void;
 };
 
 export const CheckboxInput: React.FunctionComponent<CheckboxInputProps> = ({

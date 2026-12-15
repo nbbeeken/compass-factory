@@ -50,7 +50,7 @@ type SpinLoaderWithLabelProps = Omit<SpinLoaderProps, 'size' | 'title'> & {
 };
 
 type CancelActionProps = {
-  onCancel(): void;
+  onCancel: () => void;
   cancelText?: string;
 };
 

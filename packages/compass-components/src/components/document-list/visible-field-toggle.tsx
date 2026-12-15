@@ -35,7 +35,7 @@ const VisibleFieldsToggle: React.FunctionComponent<{
   minSize?: number;
   step?: number;
   style?: React.CSSProperties;
-  onSizeChange(newSize: number): void;
+  onSizeChange: (newSize: number) => void;
 }> = ({
   showHideButton = true,
   buttonClassName,

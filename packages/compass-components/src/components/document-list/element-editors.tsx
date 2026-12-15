@@ -53,11 +53,11 @@ const bidiIsolate = css({
 
 export const KeyEditor: React.FunctionComponent<{
   editing?: boolean;
-  onEditStart(): void;
+  onEditStart: () => void;
   value: string;
   valid: boolean;
   validationMessage: string | null;
-  onChange(newVal: string): void;
+  onChange: (newVal: string) => void;
   autoFocus?: boolean;
 }> = ({
   editing,
@@ -141,16 +141,16 @@ export const KeyEditor: React.FunctionComponent<{
 
 export const ValueEditor: React.FunctionComponent<{
   editing?: boolean;
-  onEditStart(): void;
+  onEditStart: () => void;
   type: keyof TypeCastMap;
   value: string;
   valid: boolean;
   validationMessage: string | null;
   originalValue: TypeCastMap[keyof TypeCastMap];
   autoFocus?: boolean;
-  onChange(newVal: string): void;
-  onFocus(): void;
-  onBlur(): void;
+  onChange: (newVal: string) => void;
+  onFocus: () => void;
+  onBlur: () => void;
 }> = ({
   editing,
   onEditStart,
@@ -275,7 +275,7 @@ export const TypeEditor: React.FunctionComponent<{
   editing?: boolean;
   autoFocus?: boolean;
   type: HadronElementType['type'];
-  onChange(newVal: HadronElementType['type']): void;
+  onChange: (newVal: HadronElementType['type']) => void;
   visuallyActive?: boolean;
 }> = ({ editing, autoFocus, type, onChange, visuallyActive }) => {
   const darkMode = useDarkMode();

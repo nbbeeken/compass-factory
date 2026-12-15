@@ -18,8 +18,8 @@ export type FolderColorModalProps = {
   /** Color code, e.g. `color1`; undefined means no color. */
   initialColor?: string;
   connectionsCount: number;
-  onSubmit(color: string | undefined, applyToConnections: boolean): void;
-  onClose(): void;
+  onSubmit: (color: string | undefined, applyToConnections: boolean) => void;
+  onClose: () => void;
 };
 
 export function FolderColorModal({

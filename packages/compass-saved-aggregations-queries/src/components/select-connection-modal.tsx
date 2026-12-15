@@ -45,9 +45,9 @@ type SelectConnectionModalProps = {
   isSubmitDisabled: boolean;
   connections: { id: string; name: string }[];
   selectedConnection: string | null;
-  onSelectConnection(connectionId: string): void;
-  onSubmit(): void;
-  onClose(): void;
+  onSelectConnection: (connectionId: string) => void;
+  onSubmit: () => void;
+  onClose: () => void;
 };
 
 const SelectConnectionModal: React.FunctionComponent<

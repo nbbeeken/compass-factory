@@ -305,9 +305,9 @@ const EditActionsFooter: React.FunctionComponent<{
   modified?: boolean;
   validationError?: Error | null;
   alwaysForceUpdate?: boolean;
-  renderStatusMessage?(message: string): React.ReactNode;
-  onUpdate(force: boolean): void;
-  onDelete(): void;
+  renderStatusMessage?: (message: string) => React.ReactNode;
+  onUpdate: (force: boolean) => void;
+  onDelete: () => void;
   onCancel?: () => void;
 }> = ({
   doc,

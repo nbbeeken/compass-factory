@@ -130,7 +130,11 @@ export function useVirtualNavigationTree<T extends HTMLElement = HTMLElement>({
 }: {
   items: VirtualTreeData;
   activeItemId?: string;
-  onExpandedChange(item: VirtualTreeItem, isExpanded: boolean): void;
+  onExpandedChange(
+    this: void,
+    item: VirtualTreeItem,
+    isExpanded: boolean
+  ): void;
   onFocusMove?: (item: VirtualTreeItem) => void;
 }): [React.HTMLProps<T>, string | undefined, boolean] {
   const rootRef = useRef<T | null>(null);
