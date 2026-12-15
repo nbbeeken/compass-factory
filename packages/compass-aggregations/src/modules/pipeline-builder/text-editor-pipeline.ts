@@ -1,6 +1,7 @@
 import type { Action, Reducer } from 'redux';
 import HadronDocument from '@mongodb-js/hadron-document';
-import type { Document, MongoServerError } from 'mongodb';
+import { toError } from '@mongodb-js/compass-events';
+import type { Document } from 'mongodb';
 import { capMaxTimeMSAtPreferenceLimit } from '@mongodb-js/compass-preferences-model/provider';
 import type { PipelineBuilderThunkAction } from '..';
 import { DEFAULT_MAX_TIME_MS } from '../../constants';
@@ -68,7 +69,7 @@ type EditorPreviewFetchSuccessAction = {
 
 type EditorPreviewFetchErrorAction = {
   type: typeof EditorActionTypes.EditorPreviewFetchError;
-  serverError: MongoServerError;
+  serverError: Error;
 };
 
 export type TextEditorAction =
@@ -83,7 +84,7 @@ export type TextEditorState = {
   pipelineText: string;
   pipeline: Document[];
   syntaxErrors: PipelineParserError[];
-  serverError: MongoServerError | null;
+  serverError: Error | null;
   isLoading: boolean;
   previewDocs: HadronDocument[] | null;
   isPreviewStale: boolean;
@@ -299,7 +300,7 @@ export const loadPreviewForPipeline = (): PipelineBuilderThunkAction<
       }
       dispatch({
         type: EditorActionTypes.EditorPreviewFetchError,
-        serverError: err as MongoServerError,
+        serverError: toError(err),
       });
     }
   };

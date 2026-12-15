@@ -1,4 +1,5 @@
 import type { Writable } from 'node:stream';
+import { toError } from '@mongodb-js/compass-events';
 import type { Action, AnyAction, Reducer } from 'redux';
 import _ from 'lodash';
 import {
@@ -335,7 +336,7 @@ export const selectFieldsToExport = (): ExportThunkAction<
         query,
         sampleSize: 50,
       });
-    } catch (err: any) {
+    } catch (err) {
       log.error(
         mongoLogId(1_001_000_184),
         'Export',
@@ -344,7 +345,7 @@ export const selectFieldsToExport = (): ExportThunkAction<
       );
       dispatch({
         type: ExportActionTypes.FetchFieldsToExportError,
-        errorMessage: err?.message,
+        errorMessage: toError(err).message,
       });
       return;
     }
@@ -403,8 +404,8 @@ export const runExport = ({
     let output: Writable;
     try {
       output = writableFromWeb(await fileHandle.createWritable());
-    } catch (err: any) {
-      dispatch(exportFileFailed(err?.message || 'Unknown error'));
+    } catch (err) {
+      dispatch(exportFileFailed(toError(err).message || 'Unknown error'));
       return;
     }
 
@@ -531,16 +532,14 @@ export const runExport = ({
 
       exportSucceeded = true;
       progressCallback.flush();
-    } catch (err: any) {
+    } catch (err) {
+      const error = toError(err);
       log.error(mongoLogId(1_001_000_187), 'Export', 'Export failed', {
         namespace,
-        error: (err as Error)?.message,
+        error: error.message,
       });
-      dispatch({
-        type: ExportActionTypes.RunExportError,
-        error: err,
-      });
-      showFailedToast(err);
+      dispatch({ type: ExportActionTypes.RunExportError, error });
+      showFailedToast(error);
     } finally {
       // Exports that fail or get cancelled before they reach the output never
       // end it. Destroying it discards what was written instead of leaving

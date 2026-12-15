@@ -1,4 +1,5 @@
 import stream, { Readable, type Writable, Transform } from 'node:stream';
+import { toError } from '@mongodb-js/compass-events';
 import { EJSON } from 'bson';
 import toNS from '@mongodb-js/mongodb-ns';
 import type { DataService } from '@mongodb-js/mongodb-data-service';
@@ -75,8 +76,8 @@ export async function exportJSON({
         const line = `${docsWritten > 1 ? ',\n' : ''}${doc}`;
 
         callback(null, line);
-      } catch (err: any) {
-        callback(err);
+      } catch (err) {
+        callback(toError(err));
       }
     },
     final: function (callback) {

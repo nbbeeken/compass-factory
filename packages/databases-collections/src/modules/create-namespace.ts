@@ -1,4 +1,5 @@
 import type { Action, AnyAction, Reducer } from 'redux';
+import { toError } from '@mongodb-js/compass-events';
 import { parse, ParseMode } from '@mongodb-js/shell-bson-parser';
 import type { DataService } from '@mongodb-js/compass-connections/provider';
 import { connectionSupports } from '@mongodb-js/compass-connections';
@@ -316,7 +317,7 @@ export async function handleFLE2Options(
       });
     } catch (err) {
       throw new Error(
-        `Could not parse encryptedFields config: ${(err as Error).message}`
+        `Could not parse encryptedFields config: ${toError(err).message}`
       );
     }
 
@@ -332,7 +333,7 @@ export async function handleFLE2Options(
         });
       } catch (err) {
         throw new Error(
-          `Could not parse keyEncryptionKey: ${(err as Error).message}`
+          `Could not parse keyEncryptionKey: ${toError(err).message}`
         );
       }
 

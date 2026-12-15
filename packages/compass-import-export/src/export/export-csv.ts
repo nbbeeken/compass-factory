@@ -1,4 +1,5 @@
 import stream, { Readable, type Writable, Transform } from 'node:stream';
+import { toError } from '@mongodb-js/compass-events';
 import { EJSON } from 'bson';
 import type { Document } from 'bson';
 import toNS from '@mongodb-js/mongodb-ns';
@@ -139,8 +140,8 @@ class CSVRowStream extends Transform {
       this.progressCallback?.(this.docsWritten, 'WRITE');
 
       cb(null, line);
-    } catch (err: any) {
-      cb(err as Error);
+    } catch (err) {
+      cb(toError(err));
     }
   }
 }

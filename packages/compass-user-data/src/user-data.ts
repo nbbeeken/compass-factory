@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { toError } from '@mongodb-js/compass-events';
 import { createLogger } from '@mongodb-js/compass-logging';
 import type { z } from 'zod';
 import writeFile from 'write-file-atomic';
@@ -353,7 +354,7 @@ export class FileUserData<T extends z.ZodType> extends IUserData<T> {
           result.data.push(settled.value);
         }
         if (settled.status === 'rejected') {
-          result.errors.push(settled.reason);
+          result.errors.push(toError(settled.reason));
         }
       }
       return result;

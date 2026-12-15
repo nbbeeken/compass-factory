@@ -1,4 +1,5 @@
 import type { Action, Reducer } from 'redux';
+import { toError } from '@mongodb-js/compass-events';
 import { mongoLogId } from '@mongodb-js/compass-logging/provider';
 import type {
   StandardJSONSchema,
@@ -342,22 +343,23 @@ export const changeExportSchemaFormat = (
         exportFormat,
         signal: abortSignal,
       });
-    } catch (err: any) {
+    } catch (err) {
       if (abortSignal.aborted) {
         return;
       }
+      const error = toError(err);
       log.error(
         mongoLogId(1_001_000_343),
         'Schema export formatting',
         'Error formatting schema',
         {
-          error: err.stack,
+          error: error.stack,
         }
       );
 
       dispatch({
         type: SchemaExportActions.changeExportSchemaFormatError,
-        errorMessage: (err as Error).message,
+        errorMessage: error.message,
       });
       _trackSchemaExportFailed({
         stage: 'switching format',

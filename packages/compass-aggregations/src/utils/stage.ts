@@ -12,7 +12,7 @@ import {
   getFilteredCompletions,
 } from '@mongodb-js/mongodb-constants';
 import type { Completion } from '@mongodb-js/mongodb-constants';
-import type { Document, MongoServerError } from 'mongodb';
+import type { Document } from 'mongodb';
 import { parseShellBSON } from '../modules/pipeline-builder/pipeline-parser/utils';
 import { STAGE_HELP_BASE_URL } from '../constants';
 import type { StoreStage } from '../modules/pipeline-builder/stage-editor';
@@ -459,7 +459,7 @@ export const isLastStageOutputStage = (pipeline: Record<string, unknown>[]) => {
 export const isMissingAtlasStageSupport = (
   env: ServerEnvironment,
   operator: string | null | undefined,
-  serverError: MongoServerError | null | undefined
+  serverError: Error | null | undefined
 ) => {
   return (
     ![ADL, ATLAS].includes(env) &&
@@ -473,7 +473,9 @@ export const isMissingAtlasStageSupport = (
       6047400, 6047401,
       // "Query Feature Not Allowed"
       224,
-    ].includes(Number(serverError?.code ?? -1))
+    ].includes(
+      Number(serverError && 'code' in serverError ? serverError.code : -1)
+    )
   );
 };
 

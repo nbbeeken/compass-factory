@@ -1,4 +1,5 @@
 import type { Reducer, AnyAction, Action } from 'redux';
+import { toError } from '@mongodb-js/compass-events';
 import { analyzeDocuments } from '@mongodb-js/mongodb-schema';
 import { UUID } from 'bson';
 
@@ -764,10 +765,11 @@ export const analyzeCollectionSchema = (): CollectionThunkAction<
         sampleDocument: sampleDocument,
         schemaMetadata,
       });
-    } catch (err: any) {
+    } catch (err) {
       // Check if the error is due to cancellation
       if (abortController.signal.aborted) return;
-      if (err?.name === 'AbortError') {
+      const error = toError(err);
+      if (error.name === 'AbortError') {
         logger.debug('Schema analysis was aborted');
         dispatch({
           type: CollectionActions.SchemaAnalysisCanceled,
@@ -781,12 +783,12 @@ export const analyzeCollectionSchema = (): CollectionThunkAction<
         'Schema analysis failed',
         {
           namespace,
-          error: err.message,
+          error: error.message,
         }
       );
       dispatch({
         type: CollectionActions.SchemaAnalysisFailed,
-        error: err as Error,
+        error,
       });
     } finally {
       // Clean up abort controller

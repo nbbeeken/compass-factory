@@ -1,4 +1,5 @@
 import { PassThrough, Transform, type Readable } from 'node:stream';
+import { toError } from '@mongodb-js/compass-events';
 import Papa from 'papaparse';
 import StreamJSON from 'stream-json';
 
@@ -217,8 +218,8 @@ class NewlineDetector extends Transform {
       situation, we're not exporting this class so it will only be used here.
       */
       this.chunks.push(this.decoder.decode(chunk, { stream: true }));
-    } catch (err: any) {
-      cb(err);
+    } catch (err) {
+      cb(toError(err));
       return;
     }
     cb(null, chunk);
@@ -227,8 +228,8 @@ class NewlineDetector extends Transform {
   _flush(cb: (err: null | Error, chunk?: Buffer) => void) {
     try {
       this.chunks.push(this.decoder.decode(new Uint8Array()));
-    } catch (err: any) {
-      cb(err);
+    } catch (err) {
+      cb(toError(err));
       return;
     }
     cb(null);

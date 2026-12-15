@@ -30,8 +30,8 @@ export default class Int64Editor extends StandardEditor {
       this.element.currentValue = value;
       this.element.setValid();
       this.element._bubbleUp(ElementEvents.Edited, this.element);
-    } catch (error: any) {
-      this.element.setInvalid(value, this.element.currentType, error.message);
+    } catch (error) {
+      this.element.setInvalid(value, this.element.currentType, error);
     }
   }
 }

@@ -41,8 +41,8 @@ export default class StandardEditor {
     try {
       const newValue = TypeChecker.cast(value, currentType);
       this.element.edit(newValue);
-    } catch (e: any) {
-      this.element.setInvalid(value, currentType, e.message);
+    } catch (e) {
+      this.element.setInvalid(value, currentType, e);
     }
   }
 

@@ -1,4 +1,5 @@
 import type { Action, Reducer } from 'redux';
+import { toError } from '@mongodb-js/compass-events';
 import { getSimplifiedSchema } from '@mongodb-js/mongodb-schema';
 import toNS from '@mongodb-js/mongodb-ns';
 import { UUID } from 'bson';
@@ -327,14 +328,15 @@ export const runAIQuery = (
         query,
         preferences.getPreferences()
       );
-    } catch (err: any) {
+    } catch (err) {
       if (!isCurrentRequest()) {
         return;
       }
+      const { message } = toError(err);
       trackAndLogFailed({
         errorName: 'could_not_parse_fields',
         statusCode: (err as AtlasServiceError).statusCode,
-        errorMessage: err?.message,
+        errorMessage: message,
         log,
         track,
         requestId,
@@ -342,7 +344,7 @@ export const runAIQuery = (
       });
       dispatch({
         type: AIQueryActionTypes.AIQueryFailed,
-        errorMessage: err?.message,
+        errorMessage: message,
       });
       return;
     }

@@ -1,4 +1,5 @@
 import type { AggregateOptions, Filter, Document } from 'mongodb';
+import { toError } from '@mongodb-js/compass-events';
 import { analyzeDocuments } from '@mongodb-js/mongodb-schema';
 import type {
   Schema,
@@ -70,7 +71,8 @@ export const analyzeSchema = async (
       ns,
     });
     return schemaAccessor;
-  } catch (err: any) {
+  } catch (caught) {
+    const err: Error & { code?: unknown } = toError(caught);
     log.error(mongoLogId(1001000091), 'Schema', 'Schema analysis failed', {
       ns,
       error: err.message,

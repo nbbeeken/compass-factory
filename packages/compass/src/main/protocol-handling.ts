@@ -1,5 +1,6 @@
 import { promisify } from 'node:util';
 import path from 'node:path';
+import { toError } from '@mongodb-js/compass-events';
 import { app as electronApp } from 'electron';
 import { createLogger } from '@mongodb-js/compass-logging';
 import type { RegistryItem } from 'winreg-ts';
@@ -112,7 +113,7 @@ async function setupWin32ProtocolHandlers(
           await R(schemeKey, 'destroy')();
         }
       }
-    } catch (err: any) {
+    } catch (err) {
       log.error(
         mongoLogId(1_001_000_168),
         'Protocol handling',
@@ -120,7 +121,7 @@ async function setupWin32ProtocolHandlers(
         {
           name,
           scheme,
-          error: err?.message,
+          error: toError(err).message,
         }
       );
     }

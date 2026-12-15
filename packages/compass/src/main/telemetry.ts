@@ -1,4 +1,5 @@
 import type { EventEmitter } from 'node:events';
+import { toError } from '@mongodb-js/compass-events';
 import { Analytics } from '@segment/analytics-node';
 import { app } from 'electron';
 import { ipcMain } from '@mongodb-js/hadron-ipc';
@@ -164,24 +165,24 @@ class CompassTelemetry {
         await preferences.savePreferences({
           telemetryDeviceId: this.telemetryDeviceId,
         });
-      } catch (err: any) {
+      } catch (err) {
         log.error(
           mongoLogId(1_001_000_430),
           'Telemetry',
           'Failed to save device ID to preferences',
-          { err: err.message }
+          { err: toError(err).message }
         );
       }
     }
 
     try {
       this.osInfo = await getOsInfo();
-    } catch (err: any) {
+    } catch (err) {
       log.error(
         mongoLogId(1_001_000_147),
         'Telemetry',
         'Failed to get OS info',
-        { err: err.message }
+        { err: toError(err).message }
       );
     }
 

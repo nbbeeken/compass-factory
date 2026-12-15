@@ -1,5 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { promises as fs } from 'node:fs';
+import { toError } from '@mongodb-js/compass-events';
 import { useCallback, useEffect, useState } from 'react';
 import {
   type ConnectionStorage,
@@ -85,13 +86,15 @@ async function loadFile(
       fileFolders: deserializeFolders(fileContents),
       error: '',
     };
-  } catch (err: any) {
+  } catch (err) {
+    const error = toError(err);
     return {
       fileContents: '',
       connectionList: [],
       fileFolders: INITIAL_STATE.fileFolders,
-      error: err.message,
-      ...(err.passphraseRequired && { passphraseRequired: true }),
+      error: error.message,
+      ...('passphraseRequired' in error &&
+        !!error.passphraseRequired && { passphraseRequired: true }),
     };
   }
 }
@@ -171,12 +174,12 @@ export function useImportConnections({
             },
           },
         });
-      } catch (err: any) {
+      } catch (err) {
         setState((prevState) => {
           return {
             ...prevState,
             inProgress: false,
-            error: err.message,
+            error: toError(err).message,
           };
         });
         return;

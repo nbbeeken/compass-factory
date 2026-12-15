@@ -1,5 +1,6 @@
 import type { Action, Reducer } from 'redux';
-import type { AggregateOptions, MongoServerError } from 'mongodb';
+import type { AggregateOptions } from 'mongodb';
+import { toError } from '@mongodb-js/compass-events';
 import type { PipelineBuilderThunkAction } from '..';
 import { DEFAULT_MAX_TIME_MS } from '../../constants';
 import { isAction } from '../../utils/is-action';
@@ -40,7 +41,7 @@ type OutputStageFetchSuccededAction = {
 
 type OutputStageFetchFailedAction = {
   type: typeof OutputStageActionTypes.FetchFailed;
-  serverError: MongoServerError;
+  serverError: Error;
 };
 
 export type OutputStageAction =
@@ -50,7 +51,7 @@ export type OutputStageAction =
 
 export type OutputStageState = {
   isLoading: boolean;
-  serverError: MongoServerError | null;
+  serverError: Error | null;
   isComplete: boolean;
 };
 
@@ -190,10 +191,10 @@ export const runPipelineWithOutputStage = (): PipelineBuilderThunkAction<
           pipeline[pipeline.length - 1]
         )
       );
-    } catch (error: any) {
+    } catch (error) {
       dispatch({
         type: OutputStageActionTypes.FetchFailed,
-        serverError: error,
+        serverError: toError(error),
       });
     }
   };

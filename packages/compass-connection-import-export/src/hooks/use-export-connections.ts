@@ -1,5 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { promises as fs } from 'node:fs';
+import { toError } from '@mongodb-js/compass-events';
 import type React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -133,12 +134,12 @@ export function useExportConnections({
           },
         });
         await fs.writeFile(filename, fileContents);
-      } catch (err: any) {
+      } catch (err) {
         setState((prevState) => {
           return {
             ...prevState,
             inProgress: false,
-            error: err.message,
+            error: toError(err).message,
           };
         });
         return;
