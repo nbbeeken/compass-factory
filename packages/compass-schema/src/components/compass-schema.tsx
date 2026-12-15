@@ -332,7 +332,7 @@ const FieldList: React.FunctionComponent<{
       )}
     >
       <div data-testid="schema-field-list">
-        {fields.map((field: any) => (
+        {fields.map((field) => (
           <Field key={field.name} {...field} />
         ))}
       </div>

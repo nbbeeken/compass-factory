@@ -11,6 +11,7 @@ import {
 } from '@mongodb-js/compass-components';
 import type { ChangeQueryFn } from '@mongodb-js/compass-query-bar';
 
+import type { Decimal128, Double, Int32, Long } from 'bson';
 import { getBsonType, type BSONTypeTag } from '@mongodb-js/hadron-type-checker';
 import constants from '../constants/schema';
 
@@ -45,14 +46,14 @@ const valueBubbleValueSelectedStyles = css({
  * Converts the passed in value into a string, supports the 4 numeric
  * BSON types as well.
  */
-function extractStringValue(value: any): string {
+function extractStringValue(value: unknown): string {
   const bsonType = getBsonType(value);
   if (bsonType) {
     if (([DECIMAL_128, LONG] as BSONTypeTag[]).includes(bsonType)) {
-      return value.toString();
+      return (value as Decimal128 | Long).toString();
     }
     if (([DOUBLE, INT_32] as BSONTypeTag[]).includes(bsonType)) {
-      return String(value.value);
+      return String((value as Double | Int32).value);
     }
   }
   if (isString(value)) {
@@ -63,8 +64,8 @@ function extractStringValue(value: any): string {
 
 type ValueBubbleProps = {
   fieldName: string;
-  queryValue: any;
-  value: any;
+  queryValue: unknown;
+  value: unknown;
   onQueryChanged: ChangeQueryFn;
 };
 
