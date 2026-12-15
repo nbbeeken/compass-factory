@@ -12,7 +12,8 @@
       "DOM",
       "DOM.Iterable",
       "DOM.AsyncIterable",
-      "ESNext.Disposable"
+      "ESNext.Disposable",
+      "ESNext.Error"
     ],
     "target": "es2024",
     "strict": true,
